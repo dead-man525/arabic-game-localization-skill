@@ -1,0 +1,15 @@
+key,en,ar,note
+quest,Quest,المهمة,مهمة رئيسية أو جانبية
+inventory,Inventory,المخزون,قائمة أغراض اللاعب
+respawn,Respawn,إعادة الإحياء,عودة الشخصية بعد الموت
+save,Save,حفظ,زر واجهة — قصير
+settings,Settings,الإعدادات,قائمة الضبط
+health,Health,الصحة,مؤشر الصحة
+level,Level,المستوى,مستوى الشخصية
+boss,Boss,الزعيم,عدو رئيسي
+treasure,Treasure,الكنز,غنيمة
+dragonborn,Dragonborn,مولود التنين,لقب اللاعب الرئيسي — مثال من سكايرم
+thu'um,Thu'um / The Shout,الصرخة,سحر الصوت — مثال من سكايرم
+jarl,Jarl,جارل,حاكم المدينة — مثال من سكايرم
+thane,Thane,ثين,لقب شرفي — مثال من سكايرم
+hold,Hold,إقليم,تقسيم إداري — مثال من سكايرم
