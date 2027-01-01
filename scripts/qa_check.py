@@ -205,6 +205,13 @@ def check_untouched_bytes(e, cfg, rep):
                   "line not translated but its bytes changed (re-encoding? BOM? line endings?)")
 
 
+def check_bidi(e, cfg, rep):
+    overrides = find_bidi_overrides(e.tgt)
+    if overrides:
+        rep.error(e.file, e.key, "bidi-override",
+                  "%d forbidden bidi-override control(s) (U+202A-U+202E) in target" % len(overrides))
+
+
 def check_census(e, cfg, rep):
     for term in cfg.forbidden:
         if term and term in e.tgt:
@@ -216,6 +223,7 @@ PER_ENTRY_CHECKS = [
     check_tag_balance,
     check_numbers,
     check_digit_policy,
+    check_bidi,
     check_untouched_bytes,
     check_census,
 ]

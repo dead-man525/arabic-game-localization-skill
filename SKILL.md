@@ -226,6 +226,17 @@ direction_bidi:
   - Exactly ONE space between an Arabic word and an adjacent number or Latin name.
   - Test mixed strings (Latin names, parentheses, percentages, ranges).
 
+punctuation_and_bidi:
+  - Arabic sentences use Arabic punctuation: ، ؛ ؟ — Latin , ? ; inside Arabic sentences is an
+    error (except inside copied tags/tokens or deliberate engine strings).
+  - Percent sign follows the recorded digits policy: % with Western digits, ٪ with Eastern digits.
+  - FORBIDDEN: bidi-override controls (U+202A-U+202E) anywhere in translated text.
+  - Directional isolates (U+2066-U+2069) or RLM/LRM are allowed around dynamic slots that may
+    receive Latin text/numbers; they are invisible characters and are EXEMPT from token/number
+    QA comparisons. Record the choice as `punctuation-policy` in _project_meta.
+  - Parentheses mirror visually in RTL: verify mixed strings like "Ali (HP: 12)" render with
+    brackets on the correct side.
+
 typography:
   - NEVER letter-spacing on Arabic — it breaks cursive joins.
   - Diacritics: light, on NEW names only — never full-text vocalization.
