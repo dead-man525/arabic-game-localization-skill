@@ -269,7 +269,11 @@ typography:
   - Fonts: designed for screens; verify glyph coverage (missing glyph = □ box).
 
 gender:
-  - Arabic marks gender in verbs/adjectives. Decide EARLY: masculine default, or neutral rephrase ("عليك أن..." instead of "يجب عليك/عليكِ").
+  - Arabic marks gender in verbs/adjectives. Decide EARLY and record it (_project_meta: gender-policy):
+    masculine default | neutral rephrase | both forms.
+  - A truly neutral line avoids direct addressee marking ("بالضغط المستمر..." not "اضغط/اضغطي") —
+    beware: most Arabic "neutral" rephrases still read masculine ("عليك أن..." is masculine too);
+    the only reliable neutrality is storing BOTH forms (اضغط / اضغطي) when the engine supports it.
   - If the player character is customizable: plan BOTH forms in the string table from the start.
 
 plurals:
