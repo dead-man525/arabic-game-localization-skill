@@ -160,7 +160,7 @@ phase_1_5_engine_readiness:   # GATE — before ANY glossary work or translation
 
 phase_2_extract:
   - Export all strings to a reviewable format (CSV/JSON) with: key, source text, CONTEXT (where shown, who speaks), length limit, meaning of each variable.
-    Schema shape: references/extraction-schema.csv — copy it, fill with real entries.
+    Schema shape: references/extraction-schema.csv — copy it, fill with real entries. Store exports under loc/ (see 2.1).
   - The export is a WORKING COPY for translation and review only. The original game file is the
     source of truth: apply final changes by patching the original IN PLACE — never regenerate it
     from the export (a re-serializer changes escaping, key order and untouched bytes).
