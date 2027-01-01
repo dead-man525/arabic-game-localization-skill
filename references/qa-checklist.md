@@ -17,6 +17,7 @@ Run every check before every build. Automated checks are cheap — never skip th
 - [ ] No change outside the declared batch list
 - [ ] No change to tag characters
 - [ ] Untouched lines copied byte-for-byte (no re-encoding)
+- [ ] File encoding, BOM state and CRLF/LF pattern unchanged per file (byte rules — qa_check.py)
 
 ### Content integrity
 - [ ] The project-level settings are recorded in the glossary (digits system, wrap policy, name-style exceptions) BEFORE first translation — see `_project_meta` row in glossary-template.csv
