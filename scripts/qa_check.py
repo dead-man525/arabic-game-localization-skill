@@ -127,12 +127,23 @@ def load_csv_rows(path, key_col, src_col, tgt_col):
     missing = [c for c in (key_col, src_col, tgt_col) if c not in (rows[0] if rows else {})]
     if missing:
         usage_error("CSV %s is missing column(s): %s" % (path, ", ".join(missing)))
-    return {r[key_col]: r for r in rows}
+    out, seen, dups = {}, set(), []
+    for i, r in enumerate(rows, start=2):
+        k = r[key_col]
+        if k in seen:
+            dups.append(k)  # reported as ERROR — never silently swallowed
+        out[k] = r  # last row wins only AFTER the duplicate is on record
+        seen.add(k)
+    return out, dups
 
 
 def iter_csv_entries(orig_path, mod_path, key_col, src_col, tgt_col, rep):
-    orig = load_csv_rows(orig_path, key_col, src_col, tgt_col)
-    mod = load_csv_rows(mod_path, key_col, src_col, tgt_col)
+    orig, dups_o = load_csv_rows(orig_path, key_col, src_col, tgt_col)
+    mod, dups_m = load_csv_rows(mod_path, key_col, src_col, tgt_col)
+    for k in dups_o:
+        rep.error(orig_path, k, "dup-key", "duplicate key in ORIGINAL csv (last row would silently win) — fix the file")
+    for k in dups_m:
+        rep.error(mod_path, k, "dup-key", "duplicate key in MODIFIED csv (last row would silently win) — fix the file")
     for k in sorted(set(orig) | set(mod)):
         if k not in orig:
             rep.warn(mod_path, k, "coverage", "key exists only in MODIFIED")
@@ -155,9 +166,25 @@ def flatten_json(obj, prefix=""):
     return out
 
 
+def _strict_pairs(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError("duplicate JSON key: %r" % k)
+        out[k] = v
+    return out
+
+
 def iter_json_entries(orig_path, mod_path, rep):
-    orig = flatten_json(json.loads(pathlib.Path(orig_path).read_text(encoding="utf-8")))
-    mod = flatten_json(json.loads(pathlib.Path(mod_path).read_text(encoding="utf-8")))
+    def load(path):
+        try:
+            return flatten_json(json.loads(pathlib.Path(path).read_text(encoding="utf-8-sig"),
+                                           object_pairs_hook=_strict_pairs))
+        except (ValueError, OSError) as exc:
+            rep.error(path, "-", "json-parse", "cannot parse JSON: %s" % exc)
+            return {}
+    orig = flatten_json(load(orig_path))
+    mod = flatten_json(load(mod_path))
     for k in sorted(set(orig) | set(mod)):
         if k not in orig:
             rep.warn(mod_path, k, "coverage", "key exists only in MODIFIED")
