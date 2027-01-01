@@ -195,6 +195,18 @@ def main():
     check("D-01 restore round-trips double-delimiter tokens",
           ok and ok1 and f3.read_text(encoding="utf-8") == "Have {{count}} and ${score} and [[wiki]] plus <b>B</b>\n")
 
+    # ---------- round-3: validator / loader regressions (D-02..D-04) ----------
+    gbad = tmp / "dead.csv"
+    gbad.write_text(
+        "key,source,arabic,type,approved_in,note\n"
+        "_project_meta,digits,0-9,project-setting,user,ok\n"
+        "k1,,ملك,translated,batch-1,\n"
+        ",Duke,دوق,transliterated,batch-1,\n",
+        encoding="utf-8")
+    ok, proc = run([str(HERE / "glossary_validate.py"), "--glossary", str(gbad)], expect=1)
+    check("D-02 glossary rows with empty key/source are errors",
+          ok and "empty key" in proc.stdout and "empty source" in proc.stdout)
+
     failed = [r for r in results if not r[1]]
     print("\nselftest: %d/%d passed" % (len(results) - len(failed), len(results)))
     return 1 if failed else 0

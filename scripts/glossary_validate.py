@@ -76,6 +76,10 @@ def main(argv=None):
                                  % (n, TEMPLATE_MARKER)))
             continue
 
+        if not key.strip():
+            problems.append(("ERROR", "row %d: empty key — the glossary row is unusable" % n))
+        elif not source.strip():
+            problems.append(("ERROR", "row %d (%s): empty source — this row can never match a string; it is dead weight that hides real coverage" % (n, key)))
         if typ not in TYPE_ENUM:
             problems.append(("ERROR", "row %d (%s): type %r not in %s" % (n, key, typ, sorted(TYPE_ENUM))))
         if typ in ("translated", "transliterated") and not arabic.strip():
@@ -97,10 +101,11 @@ def main(argv=None):
                 settings[name] = arabic.strip()
             continue
 
-        if key in seen_keys:
-            problems.append(("ERROR", "row %d: duplicate key %r (first at row %d)" % (n, key, seen_keys[key])))
-        else:
-            seen_keys[key] = n
+        if key.strip():
+            if key in seen_keys:
+                problems.append(("ERROR", "row %d: duplicate key %r (first at row %d)" % (n, key, seen_keys[key])))
+            else:
+                seen_keys[key] = n
 
         s_norm, a_norm = source.strip().lower(), arabic.strip()
         if s_norm:
@@ -132,7 +137,8 @@ def main(argv=None):
     for level, msg in problems:
         print("%-5s %s" % (level, msg))
     print("glossary_validate: %d ERROR | %d WARN | %d term row(s), %d setting row(s)"
-          % (len(errors), len(problems) - len(errors), len(seen_keys), len(settings)))
+          % (len(errors), len(problems) - len(errors),
+             len([k for k in seen_keys if k != "_project_meta"]), len(settings)))
     return 1 if errors else 0
 
 
