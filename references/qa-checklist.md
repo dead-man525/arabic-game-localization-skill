@@ -30,6 +30,8 @@ Run every check before every build. Automated checks are cheap — never skip th
 - [ ] Ambiguous proper nouns were presented in ONE batch decision table (see SKILL.md 1.4) and approved once — not asked one by one
 - [ ] Transliterated names with a possible translation were approved in the batch table, or changed per the user
 - [ ] Transliterated place/book names were approved by the user after the fact
+- [ ] Every unified look-alike pair was context-verified as the SAME entity (file | entry | line | neighbors); rejected pairs logged WITH their one-line reason
+- [ ] Unification campaigns applied completely in ONE guarded pass after approval — census of old forms = 0 (no mixed spellings left)
 
 ### Length & display
 - [ ] Over-long lines flagged (they break on auto-wrap and invert word order)

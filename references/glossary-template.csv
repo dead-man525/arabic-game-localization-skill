@@ -1,19 +1,19 @@
-key,source,arabic,type,note
-king,King,ملك,translated,rank — natural Arabic equivalent exists
-ceo,CEO,رئيس تنفيذي,translated,rank — natural Arabic equivalent exists
-queen,Queen,ملكة,translated,rank
-duke,Duke,دوق,transliterated,no Arabic equivalent — write the sound
-chief,Chief,زعيم,translated,rank
-captain,Captain,قبطان,translated,rank
-quest,Quest,المهمة,translated,core game term
-inventory,Inventory,المخزون,translated,core game term
-respawn,Respawn,إعادة الإحياء,translated,core game term
-save,Save,حفظ,translated,UI button — keep short
-settings,Settings,الإعدادات,translated,menu
-health,Health,الصحة,translated,stat
-level,Level,المستوى,translated,stat
-boss,Boss,الزعيم,translated,enemy
-treasure,Treasure,الكنز,translated,item
-black_stone_town,Black Stone Town,بلدة الحجر الأسود,translated,place — translatable, so translate
-iron_mountain,Iron Mountain,الجبل الحديدي,translated,place — translatable, so translate
-<name>,<source>,<arabic>,<translated|transliterated>,<note — WHY this type was chosen>
+key,source,arabic,type,approved_in,note
+king,King,ملك,translated,template-example,rank — natural Arabic equivalent exists
+ceo,CEO,رئيس تنفيذي,translated,template-example,rank — natural Arabic equivalent exists
+queen,Queen,ملكة,translated,template-example,rank
+duke,Duke,دوق,transliterated,template-example,no Arabic equivalent — write the sound
+chief,Chief,زعيم,translated,template-example,rank
+captain,Captain,قبطان,translated,template-example,rank
+quest,Quest,المهمة,translated,template-example,core game term
+inventory,Inventory,المخزون,translated,template-example,core game term
+respawn,Respawn,إعادة الإحياء,translated,template-example,core game term
+save,Save,حفظ,translated,template-example,UI button — keep short
+settings,Settings,الإعدادات,translated,template-example,menu
+health,Health,الصحة,translated,template-example,stat
+level,Level,المستوى,translated,template-example,stat
+boss,Boss,الزعيم,translated,template-example,enemy
+treasure,Treasure,الكنز,translated,template-example,item
+black_stone_town,Black Stone Town,بلدة الحجر الأسود,translated,template-example,place — translatable, so translate
+iron_mountain,Iron Mountain,الجبل الحديدي,translated,template-example,place — translatable, so translate
+<name>,<source>,<arabic>,<translated|transliterated>,<batch-id or user sign-off>,<note — WHY this type was chosen>
