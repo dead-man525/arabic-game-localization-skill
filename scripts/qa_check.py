@@ -205,6 +205,22 @@ def check_untouched_bytes(e, cfg, rep):
                   "line not translated but its bytes changed (re-encoding? BOM? line endings?)")
 
 
+ICU_FORMS = ("zero", "one", "two", "few", "many", "other")
+ICU_BRANCH_RE = re.compile(r"(zero|one|two|few|many|other)\s*\{")
+
+
+def check_icu_plurals(e, cfg, rep):
+    for m in ICU_RE.finditer(e.tgt):
+        expr = m.group(0)
+        if ", plural," not in expr:
+            continue
+        present = set(ICU_BRANCH_RE.findall(expr))
+        missing = [f for f in ICU_FORMS if f not in present]
+        if missing:
+            rep.error(e.file, e.key, "plural-forms",
+                      "ICU plural missing Arabic form(s): %s" % ", ".join(missing))
+
+
 def check_bidi(e, cfg, rep):
     overrides = find_bidi_overrides(e.tgt)
     if overrides:
@@ -224,6 +240,7 @@ PER_ENTRY_CHECKS = [
     check_numbers,
     check_digit_policy,
     check_bidi,
+    check_icu_plurals,
     check_untouched_bytes,
     check_census,
 ]
@@ -244,6 +261,25 @@ def check_file_bytes(orig_map, mod_map, rep):
         if (crlf_o, lf_o) != (crlf_m, lf_m) and (lf_o or crlf_o):
             rep.error(rel, "-", "byte-rules",
                       "newline pattern changed: CRLF %d->%d, LF %d->%d" % (crlf_o, crlf_m, lf_o, lf_m))
+
+
+PO_STR_RE = re.compile(r'msgstr\[(\d)\]\s*"([^"]*)"')
+
+
+def check_po_plurals(mod_map, rep):
+    """Every .po entry with msgid_plural needs all six Arabic msgstr[0..5] non-empty."""
+    for rel in sorted(mod_map):
+        if not rel.endswith(".po"):
+            continue
+        text = decode_bytes(mod_map[rel])[0]
+        for i, block in enumerate(re.split(r"\nmsgid ", text)):
+            if "msgid_plural" not in block:
+                continue
+            forms = {int(n): val for n, val in PO_STR_RE.findall(block)}
+            missing = [f for f in range(6) if f not in forms or not forms[f].strip()]
+            if missing:
+                rep.error(rel, "plural block #%d" % i, "plural-forms",
+                          "missing/empty Arabic plural forms: %s" % missing)
 
 
 # ---------------------------------------------------------------- global checks
@@ -349,6 +385,7 @@ def main(argv=None):
 
     if args.format == "line":
         check_file_bytes(orig_map, mod_map, rep)
+        check_po_plurals(mod_map, rep)
     check_duplicate_source(entries, rep)
     check_unused_warnings(entries, rep)
 

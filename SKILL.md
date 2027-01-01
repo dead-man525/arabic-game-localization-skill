@@ -249,6 +249,9 @@ gender:
 plurals:
   - Arabic has SIX plural forms (zero, one, two, few 3-10, many 11-99, other). English has two.
   - Many games expect only two and break in Arabic. Use whole-sentence messages with plural selectors, never fragment assembly.
+  - ENGINE FALLBACK: if the engine supports fewer forms, do NOT jam six strings into two slots —
+    rewrite to whole-sentence messages that stay correct for every count (consistent with P3), and
+    record the fallback as a project setting. QA still requires six forms wherever the format allows them.
 
 digits_and_dates:
   - DEFAULT POLICY: Western digits (0-9) — the standard in games. Use 0-9 everywhere by default.

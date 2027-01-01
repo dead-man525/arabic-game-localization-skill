@@ -31,6 +31,7 @@ Run every check before every build. Automated checks are cheap — never skip th
 - [ ] Identical source text under DIFFERENT keys translates differently ONLY with a verified context reason, recorded in the translation memory (file | key | reason)
 - [ ] No Latin , ? ; inside Arabic sentences (outside copied tags/tokens)
 - [ ] Zero bidi-override controls (U+202A-U+202E); isolates/RLM only per the recorded punctuation-policy
+- [ ] Every counted/plural key carries all SIX Arabic forms (zero one two few many other) — or the recorded whole-sentence fallback where the engine format allows fewer
 - [ ] Every remaining Latin entry justified (internal name / deliberate exception)
 
 ### Proper-noun decisions (Section 1 of SKILL.md)
