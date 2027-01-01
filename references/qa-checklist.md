@@ -2,6 +2,9 @@
 
 Run every check before every build. Automated checks are cheap — never skip them.
 
+## Project-start gate (one-time, before any translation work)
+- [ ] Engine readiness verified with pseudo-Arabic (SKILL.md phase_1_5): shaping, RTL, glyphs, no truncation, tags and plurals survive
+
 ## Automated checks (zero violations required)
 
 ### Tag & variable integrity

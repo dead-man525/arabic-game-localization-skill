@@ -142,6 +142,16 @@ phase_1_inventory:
   - Sample the Latin: most is usually internal names -> do NOT translate.
   - Priority: menus first (makes the game navigable), then item names, then books, then dialogue (largest).
 
+phase_1_5_engine_readiness:   # GATE — before ANY glossary work or translation
+  - Inject 20-50 real-looking Arabic lines (pseudo-localization) into an UNTRANSLATED build,
+    including lines with tags in position and counted/plural strings.
+  - Verify IN GAME: letters join (shaping) and are not disconnected/reversed; direction reads RTL;
+    no □ missing-glyph boxes; nothing truncated; tags survive; the plural selector does not break.
+  - If shaping/RTL fails: STOP. Fix rendering first (font/plugin/engine) — translating into an
+    engine that cannot draw Arabic wastes the entire effort.
+  - One-time gate per project; re-run after any engine/font change. Record engine, font and
+    verdict in the project report.
+
 phase_2_extract:
   - Export all strings to a reviewable format (CSV/JSON) with: key, source text, CONTEXT (where shown, who speaks), length limit, meaning of each variable.
   - Context is MANDATORY per entry. Dialogue is translated as whole conversations (neighboring lines included).
