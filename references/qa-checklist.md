@@ -2,6 +2,9 @@
 
 Run every check before every build. Automated checks are cheap — never skip them.
 
+> An Arabic translation of this checklist lives in `qa-checklist.ar.md` — this English file is
+> the single source of truth; keep the translation in sync in the same commit.
+
 **Item tags:** `[AUTO]` = enforced by `scripts/qa_check.py` / `scripts/glossary_validate.py` —
 execute them, exit code must be 0 · `[MANUAL]` = human / LQA judgment · `[GATE]` = process
 discipline, verified by inspection of the workflow artifacts.

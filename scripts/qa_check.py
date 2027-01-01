@@ -439,7 +439,8 @@ def main(argv=None):
     ap.add_argument("--glossary", help="project glossary CSV (for --digits auto)")
     ap.add_argument("--forbidden", help="file with old term forms, one per line (census)")
     ap.add_argument("--max-line-chars", type=int,
-                    help="MEASURED display-width limit for this project — target lines above it fail")
+                    help="character-count PROXY of the measured display width for this project "
+                         "(measure real pixel width in-engine first, then set this) — target lines above it fail")
     ap.add_argument("--report", help="also write the report to this file")
     args = ap.parse_args(argv)
 
