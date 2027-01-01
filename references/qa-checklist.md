@@ -26,7 +26,7 @@ discipline, verified by inspection of the workflow artifacts.
 - [ ] [AUTO] File encoding, BOM state and CRLF/LF pattern unchanged per file (byte rules)
 
 ### Content integrity
-- [ ] [AUTO] Project-level settings recorded as _project_meta rows in the glossary BEFORE first translation: digits system, wrap policy, name-style exceptions, gender policy, punctuation policy — glossary_validate.py
+- [ ] [AUTO] Project-level settings recorded as _project_meta rows in the glossary BEFORE first translation: digits system, wrap policy, name-style exceptions, gender policy, punctuation policy, diacritics policy — glossary_validate.py
 - [ ] [AUTO] Every number in source present in target — no invented numbers
 - [ ] [MANUAL] Concatenated numbers decoded and read fully before claiming any loss
 - [ ] [AUTO] Zero leftover old term forms (run qa_check.py with --forbidden census list)

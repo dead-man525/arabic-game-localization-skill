@@ -260,7 +260,8 @@ punctuation_and_bidi:
 
 typography:
   - NEVER letter-spacing on Arabic — it breaks cursive joins.
-  - Diacritics: light, on NEW names only — never full-text vocalization.
+  - Diacritics: DEFAULT light — vocalize NEW transliterated names only. Full-text vocalization is a
+    project setting (`diacritics-policy` in _project_meta) for children/educational games — not a default.
   - Fonts: designed for screens; verify glyph coverage (missing glyph = □ box).
 
 gender:
