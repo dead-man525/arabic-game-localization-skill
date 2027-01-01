@@ -156,6 +156,10 @@ phase_1_5_engine_readiness:   # GATE — before ANY glossary work or translation
     no □ missing-glyph boxes; nothing truncated; tags survive; the plural selector does not break.
   - If shaping/RTL fails: STOP. Fix rendering first (font/plugin/engine) — translating into an
     engine that cannot draw Arabic wastes the entire effort.
+  - FONT GATE (same visit): the Arabic font is chosen with a license that permits game embedding;
+    required weights and glyph coverage verified (ه/ل joins, hamza forms, Arabic punctuation, digits);
+    line height raised for diacritics and descenders — Latin line heights clip Arabic.
+  - Cap embedded font libraries at 3 (documented lesson: more crashes).
   - One-time gate per project; re-run after any engine/font change. Record engine, font and
     verdict in the project report.
 

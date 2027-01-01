@@ -8,6 +8,7 @@ discipline, verified by inspection of the workflow artifacts.
 
 ## Project-start gate (one-time, before any translation work)
 - [ ] [MANUAL] Engine readiness verified with pseudo-Arabic (SKILL.md phase_1_5): shaping, RTL, glyphs, no truncation, tags and plurals survive
+- [ ] [MANUAL] Arabic font chosen: embedding license OK, glyph coverage verified, line height raised for Arabic (SKILL.md phase_1_5)
 
 ## Automated checks (zero violations required)
 
