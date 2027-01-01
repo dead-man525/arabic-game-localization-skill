@@ -283,6 +283,8 @@ digits_and_dates:
   - Concatenated numbers are NOT missing numbers — decode and read the full line before claiming loss.
   - Mirrored/split dates: the SOURCE file is the reference, never the stored form.
   - Unify date format across all text.
+  - With Eastern digits: decimal separator ٫ and thousands separator ٬ — record as
+    `digit-separators` in _project_meta. With Western digits: keep the game's existing separators.
 
 register_diglossia:
   menus_UI_subtitles: "simplified MSA"
