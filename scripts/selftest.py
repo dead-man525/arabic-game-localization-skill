@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""selftest.py — inline self-tests for the skill's scripts (no external fixtures needed).
+
+Run:  python3 scripts/selftest.py
+Exit 0 = all tests pass. Run this after any change to scripts/ — a failing script
+must never be committed.
+"""
+
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+def run(args, expect=None):
+    proc = subprocess.run([sys.executable] + args, capture_output=True, text=True)
+    if expect is not None and proc.returncode != expect:
+        print("FAIL: expected exit %s got %s for: %s\nstdout:\n%s\nstderr:\n%s"
+              % (expect, proc.returncode, " ".join(args), proc.stdout, proc.stderr))
+        return False, proc
+    return True, proc
+
+
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append((name, ok, detail))
+    print(("PASS " if ok else "FAIL ") + name + ((" — " + detail) if detail and not ok else ""))
+
+
+def main():
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="araloc-selftest-"))
+
+    # ---------- qa_check: clean line-mode project ----------
+    o, m = tmp / "clean" / "orig", tmp / "clean" / "mod"
+    o.mkdir(parents=True); m.mkdir(parents=True)
+    (o / "ui.txt").write_text("Start\nLevel 12\nYou have {gold} gold.\n", encoding="utf-8")
+    (m / "ui.txt").write_text("ابدأ\nالمستوى 12\nلديك {gold} من الذهب.\n", encoding="utf-8")
+    ok, _ = run([str(HERE / "qa_check.py"), "--original", str(o), "--modified", str(m)], expect=0)
+    check("qa_check clean project passes", ok)
+
+    # ---------- qa_check: dirty project must fail with the right checks ----------
+    o, m = tmp / "dirty" / "orig", tmp / "dirty" / "mod"
+    o.mkdir(parents=True); m.mkdir(parents=True)
+    src = (
+        "Open <b>menu</b> {name}\n"          # 1 tags + var
+        "You found %d of %d coins\n"         # 2 printf numbers
+        "Score: 42\n"                        # 3 untouched line
+        "Level 5\n"                          # 4 numbers
+        "Use [color=red]care[/color]\n"      # 5 bbcode
+        "Price 10 gold\n"                    # 6 eastern digits violation
+    )
+    (o / "s.txt").write_text(src, encoding="utf-8")
+    tgt = (
+        "افتح <ب>القائمة</ب> {name}\n"                     # 1 token renamed + tag renamed
+        "وجدت %d من العملات\n"                             # 2 one %d dropped
+        "Score: 42\n"                                      # 3 same text — bytes kept same -> no error
+        "المستوى 5\n"                                      # 4 numbers ok
+        "استخدم [color=red]بحذر[/color]\n"                 # 5 bbcode ok
+        "السعر ١٠ من الذهب\n"                              # 6 Arabic-Indic digits + number changed
+    )
+    (m / "s.txt").write_text(tgt, encoding="utf-8")
+    ok, proc = run([str(HERE / "qa_check.py"), "--original", str(o), "--modified", str(m),
+                    "--digits", "western"], expect=1)
+    out = proc.stdout
+    for frag in ("tokens", "numbers", "digits"):
+        check("qa_check dirty flags %s" % frag, ok and frag in out)
+
+    # untouched line with byte drift (line endings changed)
+    o, m = tmp / "bytes" / "orig", tmp / "bytes" / "mod"
+    o.mkdir(parents=True); m.mkdir(parents=True)
+    (o / "b.txt").write_bytes(b"Same line\n")
+    (m / "b.txt").write_bytes(b"Same line\r\n")
+    ok, proc = run([str(HERE / "qa_check.py"), "--original", str(o), "--modified", str(m)], expect=1)
+    check("qa_check detects byte drift on untouched line",
+          ok and "untouched-bytes" in proc.stdout)
+
+    # ---------- tokenize: protect -> simulate translation -> restore ----------
+    work = tmp / "tok"
+    work.mkdir()
+    f = work / "s.txt"
+    f.write_text("Hello <b>{name}</b> — %d items, [[link]]\n", encoding="utf-8")
+    ok, _ = run([str(HERE / "tokenize.py"), "protect", "--in", str(f)], expect=0)
+    prot = f.with_name("s.txt.protected")
+    mapf = f.with_name("s.txt.tokens.json")
+    protected = prot.read_text(encoding="utf-8")
+    ok1 = ok and "⟦T" in protected and "<b>" not in protected
+    check("tokenize protect removes live markup", ok1)
+    translated = protected.replace("Hello", "مرحبًا")
+    prot.write_text(translated, encoding="utf-8")
+    ok, proc = run([str(HERE / "tokenize.py"), "restore", "--in", str(prot), "--map", str(mapf)], expect=0)
+    restored = pathlib.Path(str(prot)[:-len(".protected")] if str(prot).endswith(".protected") else str(prot) + ".restored").read_text(encoding="utf-8")
+    expected = "مرحبًا <b>{name}</b> — %d items, [[link]]\n"
+    check("tokenize restore round-trips", ok and restored == expected)
+
+    # tamper: drop a token during translation
+    prot.write_text(protected.replace("⟦T2⟧", ""), encoding="utf-8")
+    ok, proc = run([str(HERE / "tokenize.py"), "restore", "--in", str(prot), "--map", str(mapf)], expect=3)
+    check("tokenize catches dropped token", ok and "MISSING" in proc.stderr)
+
+    # ---------- glossary_validate: a well-formed glossary passes (warnings only) ----------
+    good = tmp / "good.csv"
+    good.write_text(
+        "key,source,arabic,type,approved_in,note\n"
+        "_project_meta,digits,0-9,project-setting,user-sign-off,western digits chosen\n"
+        "k1,King,ملك,translated,batch-1,rank\n"
+        "k2,Jarl,يارل,transliterated,batch-1,rank\n"
+        "k3,InternalId01,,never-translate,user-sign-off,internal id\n"
+        "<name>,<source>,<arabic>,<type>,template-example,<note>\n",
+        encoding="utf-8")
+    ok, proc = run([str(HERE / "glossary_validate.py"), "--glossary", str(good)], expect=0)
+    check("glossary_validate: well-formed glossary passes (warnings allowed)",
+          ok and proc.returncode == 0)
+
+    # broken glossary must fail
+    bad = tmp / "bad.csv"
+    bad.write_text(
+        "key,source,arabic,type,approved_in,note\n"
+        "k1,King,ملك,translated,,\n"
+        "k1,Duke,دوق,transliterated,batch-1,\n"
+        "k2,Boss,بوس,badtype,batch-1,\n",
+        encoding="utf-8")
+    ok, proc = run([str(HERE / "glossary_validate.py"), "--glossary", str(bad)], expect=1)
+    out = proc.stdout
+    check("glossary_validate catches dup key/bad type/empty approval + missing digits setting",
+          ok and all(f in out for f in ("duplicate key", "not in", "approved_in is empty", "digits")))
+
+    failed = [r for r in results if not r[1]]
+    print("\nselftest: %d/%d passed" % (len(results) - len(failed), len(results)))
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

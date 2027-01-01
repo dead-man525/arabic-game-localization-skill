@@ -1,0 +1,342 @@
+#!/usr/bin/env python3
+"""qa_check.py — the automated QA gate for Arabic game localization (SKILL.md phase_7).
+
+Compares ORIGINAL (source-language) files against MODIFIED (translated) files and
+enforces the checks marked [AUTO] in references/qa-checklist.md. EXECUTE this script;
+do not re-implement it per project — re-implementations drift. Python 3.8+, stdlib only.
+
+Modes:
+  line (default)         two trees or two files compared line-by-line (path + line number)
+  --format csv           one CSV pair joined on a key column: --key-col --src-col --tgt-col
+  --format json          one JSON pair of flat or nested key->string objects
+
+Flags:
+  --digits western|eastern|auto   digit-system policy ('auto' reads it from --glossary _project_meta)
+  --glossary FILE                 project glossary CSV — auto-configures the digit policy
+  --forbidden FILE                census list: one old term form per line; none may appear in targets
+
+Exit codes: 0 = pass, 1 = violations found, 2 = environment/usage error.
+"""
+
+import argparse
+import csv
+import json
+import pathlib
+import re
+import sys
+from collections import Counter
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from _araloc_common import (  # noqa: E402
+    ARABIC_INDIC_RE,
+    COMBINED_TOKENS,
+    ICU_RE,
+    WESTERN_DIGIT_RE,
+    extract_numbers,
+    extract_tokens,
+    find_bidi_overrides,
+    strip_isolates,
+    strip_tokens,
+)
+
+
+class Entry:
+    __slots__ = ("file", "key", "src", "tgt", "raw_src", "raw_tgt")
+
+    def __init__(self, file, key, src, tgt, raw_src=None, raw_tgt=None):
+        self.file, self.key, self.src, self.tgt = file, key, src, tgt
+        self.raw_src, self.raw_tgt = raw_src, raw_tgt
+
+
+class Report:
+    def __init__(self):
+        self.items = []
+
+    def error(self, file, key, check, msg):
+        self.items.append(("ERROR", file, key, check, msg))
+
+    def warn(self, file, key, check, msg):
+        self.items.append(("WARN", file, key, check, msg))
+
+    @property
+    def errors(self):
+        return [i for i in self.items if i[0] == "ERROR"]
+
+
+# ---------------------------------------------------------------- loaders
+
+def load_bytes_map(path):
+    p = pathlib.Path(path)
+    if not p.exists():
+        raise SystemExit("qa_check: path does not exist: %s" % p)
+    if p.is_dir():
+        return {str(f.relative_to(p)): f.read_bytes() for f in sorted(p.rglob("*")) if f.is_file()}
+    return {p.name: p.read_bytes()}
+
+
+def decode_bytes(raw):
+    try:
+        return raw.decode("utf-8"), None
+    except UnicodeDecodeError as exc:
+        return raw.decode("latin-1"), "not valid UTF-8 (%s)" % exc
+
+
+def iter_line_entries(orig_map, mod_map, rep):
+    for rel in sorted(set(orig_map) | set(mod_map)):
+        if rel not in orig_map:
+            rep.warn(rel, "-", "coverage", "file exists only in MODIFIED")
+            continue
+        if rel not in mod_map:
+            rep.error(rel, "-", "coverage", "file missing in MODIFIED — data loss?")
+            continue
+        ob, mb = orig_map[rel], mod_map[rel]
+        otext, oerr = decode_bytes(ob)
+        mtext, merr = decode_bytes(mb)
+        if oerr:
+            rep.warn(rel, "-", "encoding", "ORIGINAL %s — comparing via lossy decode" % oerr)
+        if merr:
+            rep.error(rel, "-", "encoding", "MODIFIED %s" % merr)
+        olines = otext.split("\n")
+        mlines = mtext.split("\n")
+        if len(olines) != len(mlines):
+            rep.error(rel, "-", "structure",
+                      "line count changed: %d -> %d (auto-wrap? dropped lines?)" % (len(olines), len(mlines)))
+            continue
+        obl = ob.split(b"\n")
+        mbl = mb.split(b"\n")
+        for i, (s, t) in enumerate(zip(olines, mlines), 1):
+            raw_s = obl[i - 1] if i - 1 < len(obl) else None
+            raw_t = mbl[i - 1] if i - 1 < len(mbl) else None
+            yield Entry(rel, "line %d" % i, s, t, raw_s, raw_t)
+
+
+def load_csv_rows(path, key_col, src_col, tgt_col):
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    missing = [c for c in (key_col, src_col, tgt_col) if c not in (rows[0] if rows else {})]
+    if missing:
+        raise SystemExit("qa_check: CSV %s is missing column(s): %s" % (path, ", ".join(missing)))
+    return {r[key_col]: r for r in rows}
+
+
+def iter_csv_entries(orig_path, mod_path, key_col, src_col, tgt_col, rep):
+    orig = load_csv_rows(orig_path, key_col, src_col, tgt_col)
+    mod = load_csv_rows(mod_path, key_col, src_col, tgt_col)
+    for k in sorted(set(orig) | set(mod)):
+        if k not in orig:
+            rep.warn(mod_path, k, "coverage", "key exists only in MODIFIED")
+            continue
+        if k not in mod:
+            rep.error(orig_path, k, "coverage", "key missing in MODIFIED — dropped entry?")
+            continue
+        yield Entry(orig_path, k, orig[k][src_col], mod[k][tgt_col])
+
+
+def flatten_json(obj, prefix=""):
+    out = {}
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out.update(flatten_json(v, "%s.%s" % (prefix, k) if prefix else k))
+    elif isinstance(obj, list):
+        raise SystemExit("qa_check: JSON contains lists — flatten to keyed objects first")
+    elif isinstance(obj, str):
+        out[prefix] = obj
+    return out
+
+
+def iter_json_entries(orig_path, mod_path, rep):
+    orig = flatten_json(json.loads(pathlib.Path(orig_path).read_text(encoding="utf-8")))
+    mod = flatten_json(json.loads(pathlib.Path(mod_path).read_text(encoding="utf-8")))
+    for k in sorted(set(orig) | set(mod)):
+        if k not in orig:
+            rep.warn(mod_path, k, "coverage", "key exists only in MODIFIED")
+            continue
+        if k not in mod:
+            rep.error(orig_path, k, "coverage", "key missing in MODIFIED — dropped entry?")
+            continue
+        yield Entry(orig_path, k, orig[k], mod[k])
+
+
+# ---------------------------------------------------------------- per-entry checks
+
+def check_tokens(e, cfg, rep):
+    sc = Counter(extract_tokens(e.src))
+    tc = Counter(extract_tokens(e.tgt))
+    if sc != tc:
+        missing, extra = sc - tc, tc - sc
+        rep.error(e.file, e.key, "tokens",
+                  "token mismatch — dropped/changed: %s ; extra/renamed: %s"
+                  % (fmt_counter(missing), fmt_counter(extra)))
+
+
+def check_tag_balance(e, cfg, rep):
+    def imbalance(t):
+        c = Counter()
+        for m in re.finditer(r"<(/?)([A-Za-z_][\w:.\-]*)", t):
+            c[m.group(2).lower()] += -1 if m.group(1) == "/" else 1
+        return {k: v for k, v in c.items() if v != 0}
+
+    if imbalance(e.src) != imbalance(e.tgt):
+        rep.error(e.file, e.key, "tag-balance", "open/close tag imbalance changed vs source")
+
+
+def check_numbers(e, cfg, rep):
+    if Counter(extract_numbers(e.src)) != Counter(extract_numbers(e.tgt)):
+        rep.error(e.file, e.key, "numbers",
+                  "number multiset differs — missing, invented or duplicated numbers")
+
+
+def check_digit_policy(e, cfg, rep):
+    tgt = strip_isolates(strip_tokens(e.tgt))
+    if cfg.digits == "western" and ARABIC_INDIC_RE.search(tgt):
+        rep.error(e.file, e.key, "digits",
+                  "Arabic-Indic digits present but recorded policy is Western 0-9")
+    if cfg.digits == "eastern" and WESTERN_DIGIT_RE.search(tgt):
+        rep.error(e.file, e.key, "digits",
+                  "Western digits present but recorded policy is Eastern Arabic-Indic")
+
+
+def check_untouched_bytes(e, cfg, rep):
+    if e.raw_src is None or e.raw_tgt is None:
+        return
+    same_text = e.src.rstrip("\r") == e.tgt.rstrip("\r")
+    if same_text and e.raw_src != e.raw_tgt:
+        rep.error(e.file, e.key, "untouched-bytes",
+                  "line not translated but its bytes changed (re-encoding? BOM? line endings?)")
+
+
+def check_census(e, cfg, rep):
+    for term in cfg.forbidden:
+        if term and term in e.tgt:
+            rep.error(e.file, e.key, "census", "old form still present: %r" % term)
+
+
+PER_ENTRY_CHECKS = [
+    check_tokens,
+    check_tag_balance,
+    check_numbers,
+    check_digit_policy,
+    check_untouched_bytes,
+    check_census,
+]
+
+
+# ---------------------------------------------------------------- global checks
+
+def check_duplicate_source(entries, rep, limit=20):
+    seen = {}
+    for e in entries:
+        if e.src.strip():
+            seen.setdefault(e.src, set()).add(e.tgt)
+    multi = [(s, ts) for s, ts in seen.items() if len({t for t in ts if t.strip()}) > 1]
+    for s, ts in multi[:limit]:
+        rep.warn("-", "-", "context-split",
+                 "same source maps to %d targets — allowed only with a recorded context reason: %r -> %s"
+                 % (len(ts), s[:60], sorted(ts)[:4]))
+    if len(multi) > limit:
+        rep.warn("-", "-", "context-split", "... and %d more multi-target sources" % (len(multi) - limit))
+
+
+def check_unused_warnings(entries, rep):
+    untranslated = Counter()
+    empty = Counter()
+    for e in entries:
+        if not e.tgt.strip() and e.src.strip():
+            empty[e.file] += 1
+        elif e.src.strip() and e.src == e.tgt:
+            untranslated[e.file] += 1
+    for f, n in sorted(empty.items()):
+        rep.warn(f, "-", "empty-target", "%d non-empty source(s) left with empty target — justify or fill" % n)
+    for f, n in sorted(untranslated.items()):
+        rep.warn(f, "-", "untranslated", "%d line(s) still identical to source — justify (internal names?) or translate" % n)
+
+
+def fmt_counter(c):
+    return ", ".join("%r x%d" % (k, v) for k, v in sorted(c.items())) or "(none)"
+
+
+# ---------------------------------------------------------------- config
+
+class Config:
+    def __init__(self, digits="western", forbidden=None):
+        self.digits = digits
+        self.forbidden = forbidden or []
+
+
+def load_glossary_policy(path, rep):
+    try:
+        with open(path, encoding="utf-8-sig", newline="") as fh:
+            rows = list(csv.DictReader(fh))
+    except OSError as exc:
+        raise SystemExit("qa_check: cannot read glossary %s: %s" % (path, exc))
+    for row in rows:
+        if row.get("key") == "_project_meta" and row.get("source") == "digits":
+            val = (row.get("arabic") or "").strip().lower()
+            if val in ("arabic-indic", "eastern", "eastern-arabic-indic"):
+                return "eastern"
+            return "western"
+    rep.warn(path, "_project_meta", "settings", "no digits row found in glossary — defaulting to Western 0-9")
+    return "western"
+
+
+def load_forbidden(path):
+    if not path:
+        return []
+    return [ln.strip() for ln in pathlib.Path(path).read_text(encoding="utf-8").splitlines() if ln.strip()]
+
+
+# ---------------------------------------------------------------- main
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Automated QA gate for Arabic game localization.")
+    ap.add_argument("--original", required=True, help="original (source-language) file or directory")
+    ap.add_argument("--modified", required=True, help="modified (translated) file or directory")
+    ap.add_argument("--format", choices=("line", "csv", "json"), default="line")
+    ap.add_argument("--key-col", default="key")
+    ap.add_argument("--src-col", default="source")
+    ap.add_argument("--tgt-col", default="arabic")
+    ap.add_argument("--digits", choices=("western", "eastern", "auto"), default="western")
+    ap.add_argument("--glossary", help="project glossary CSV (for --digits auto)")
+    ap.add_argument("--forbidden", help="file with old term forms, one per line (census)")
+    ap.add_argument("--report", help="also write the report to this file")
+    args = ap.parse_args(argv)
+
+    rep = Report()
+    cfg = Config(forbidden=load_forbidden(args.forbidden))
+    cfg.digits = args.digits
+    if args.digits == "auto":
+        if not args.glossary:
+            raise SystemExit("qa_check: --digits auto requires --glossary")
+        cfg.digits = load_glossary_policy(args.glossary, rep)
+
+    orig_map, mod_map = load_bytes_map(args.original), load_bytes_map(args.modified)
+    if args.format == "csv":
+        entries = list(iter_csv_entries(args.original, args.modified,
+                                        args.key_col, args.src_col, args.tgt_col, rep))
+    elif args.format == "json":
+        entries = list(iter_json_entries(args.original, args.modified, rep))
+    else:
+        entries = list(iter_line_entries(orig_map, mod_map, rep))
+
+    for e in entries:
+        for check in PER_ENTRY_CHECKS:
+            check(e, cfg, rep)
+
+    check_duplicate_source(entries, rep)
+    check_unused_warnings(entries, rep)
+
+    lines = []
+    for level, f, k, check, msg in rep.items:
+        lines.append("%-5s %-30s %-12s %-14s %s" % (level, f, k, check, msg))
+    summary = ("qa_check: %d entry(ies) checked | %d ERROR | %d WARN | digit policy: %s"
+               % (len(entries), len(rep.errors), len(rep.items) - len(rep.errors), cfg.digits))
+    lines.append(summary)
+    out = "\n".join(lines) + "\n"
+    print(out)
+    if args.report:
+        pathlib.Path(args.report).write_text(out, encoding="utf-8")
+    return 1 if rep.errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

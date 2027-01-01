@@ -24,6 +24,9 @@ apply the RULE, not the example.
 ```yaml
 - FIRST (when building or extending a project glossary): open references/glossary-template.csv — it is the START of every project glossary. Copy it, then extend it.
 - BEFORE BUILD : open references/qa-checklist.md — run every check it lists; all automated checks must reach zero.
+- AUTOMATED   : EXECUTE scripts/qa_check.py (original vs modified), scripts/glossary_validate.py (on the
+  glossary) and scripts/tokenize.py (protect before translation, restore after). Run them — never
+  re-implement them per project; scripts/selftest.py must pass after any change to scripts/.
 - NEVER  : rely on memory of these two files. They are the source of truth.
 ```
 
@@ -149,7 +152,8 @@ phase_3_glossary:
   - Record the project-level settings in the project row of the glossary (digits=N-N, wrap policy, name-style exceptions).
 
 phase_4_placeholder_protection:   # BEFORE translation — never after
-  - Replace every tag/variable with an inert token before translation; restore after.
+  - Replace every tag/variable with an inert token before translation; restore after —
+    mechanically: scripts/tokenize.py protect -> translate -> restore (its count verification is part of QA).
   - Every token in source MUST appear the SAME COUNT in target. Missing/extra = hard error.
   - Reordering a token's position is allowed (Arabic may invert sentence order). Renaming is forbidden.
   - Check open/close tag balance (<b>...</b>). Compare against errors already in the source so you don't flag inherited ones.
@@ -172,6 +176,8 @@ phase_6_batch_unification:
 
 phase_7_automated_qa:   # run before EVERY build
   - Run references/qa-checklist.md IN FULL (automated + human + delivery sections).
+  - Execute scripts/qa_check.py over the whole project (original vs modified) and attach its report
+    to the build; every ERROR must be fixed before proceeding.
   - Do NOT re-list the checks here — that reference is their SINGLE source of truth.
   - Do NOT pass a build with any unchecked item or any non-zero check.
 
@@ -295,8 +301,9 @@ cultural_sensitivity:
 ```yaml
 - Run references/qa-checklist.md IN FULL (automated + human + delivery sections) before every
   build. It is the SINGLE source of truth for the checklist — this section deliberately does
-  NOT re-list it: a duplicated checklist drifts. The hard invariants those checks enforce
-  (archive-before-build, SHA1 recorded, no silent upload, no untested claims) are NEVER waived.
+  NOT re-list it: a duplicated checklist drifts. The automated checks are enforced by executing
+  scripts/qa_check.py (exit code must be 0). The hard invariants those checks enforce
+  (archive-before-build, SHA recorded, no silent upload, no untested claims) are NEVER waived.
 ```
 
 ---
