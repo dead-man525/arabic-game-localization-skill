@@ -8,7 +8,7 @@ king,King,ملك,translated,template-example,rank — natural Arabic equivalent 
 ceo,CEO,رئيس تنفيذي,translated,template-example,rank — natural Arabic equivalent exists
 queen,Queen,ملكة,translated,template-example,rank
 duke,Duke,دوق,transliterated,template-example,no Arabic equivalent — write the sound
-chief,Chief,زعيم,translated,template-example,rank — ILLUSTRATIVE ONLY: if your game distinguishes Chief and Boss give each its own value
+chief,Chief,رئيس القبيلة,translated,template-example,default for a tribal/clan chief — approve per project; alternatives: زعيم · قائد
 captain,Captain,قبطان,translated,template-example,rank
 quest,Quest,المهمة,translated,template-example,core game term
 inventory,Inventory,المخزون,translated,template-example,core game term
@@ -17,7 +17,7 @@ save,Save,حفظ,translated,template-example,UI button — keep short
 settings,Settings,الإعدادات,translated,template-example,menu
 health,Health,الصحة,translated,template-example,stat
 level,Level,المستوى,translated,template-example,stat
-boss,Boss,الزعيم,translated,template-example,enemy — ILLUSTRATIVE ONLY: if your game distinguishes Chief and Boss give each its own value
+boss,Boss,زعيم,translated,template-example,enemy — MUST differ from chief's value in the same project (collision check: scripts/glossary_validate.py)
 treasure,Treasure,الكنز,translated,template-example,item
 black_stone_town,Black Stone Town,بلدة الحجر الأسود,translated,template-example,place — translatable — so translate
 iron_mountain,Iron Mountain,الجبل الحديدي,translated,template-example,place — translatable — so translate
