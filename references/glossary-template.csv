@@ -1,26 +1,26 @@
-key,source,arabic,type,approved_in,note
-_project_meta,digits,0-9,project-setting,template-example,project-chosen digit system (0-9 default) — every QA check must enforce THIS recorded system. EXAMPLE ROWS BELOW ARE SHAPE ILLUSTRATIONS — never binding — replace with this project's actual terms before approval
-_project_meta,gender-policy,masculine-default,project-setting,template-example,how the text addresses player gender: masculine-default | neutral-rephrase | both-forms — decide BEFORE translating (SKILL.md §3 gender)
-_project_meta,punctuation-policy,arabic-punct+isolates,project-setting,template-example,Arabic punctuation + bidi-isolate policy (SKILL.md §3 punctuation_and_bidi)
-_project_meta,diacritics-policy,light-on-new-names,project-setting,template-example,light diacritics on new transliterated names by default; full vocalization only for children/educational projects
-_project_meta,digit-separators,"decimal ٫ · thousands ٬",project-setting,template-example,used ONLY with Eastern digits — Western digits keep the game's existing separators
-king,King,ملك,translated,template-example,rank — natural Arabic equivalent exists
-ceo,CEO,رئيس تنفيذي,translated,template-example,rank — natural Arabic equivalent exists
-queen,Queen,ملكة,translated,template-example,rank
-duke,Duke,دوق,transliterated,template-example,no Arabic equivalent — write the sound
-chief,Chief,رئيس القبيلة,translated,template-example,default for a tribal/clan chief — approve per project; alternatives: زعيم · قائد
-captain,Captain,قبطان,translated,template-example,rank
-quest,Quest,المهمة,translated,template-example,core game term
-inventory,Inventory,المخزون,translated,template-example,core game term
-respawn,Respawn,إعادة الإحياء,translated,template-example,core game term
-save,Save,حفظ,translated,template-example,UI button — keep short
-settings,Settings,الإعدادات,translated,template-example,menu
-health,Health,الصحة,translated,template-example,stat
-level,Level,المستوى,translated,template-example,stat
-boss,Boss,زعيم,translated,template-example,enemy — MUST differ from chief's value in the same project (collision check: scripts/glossary_validate.py)
-treasure,Treasure,الكنز,translated,template-example,item
-black_stone_town,Black Stone Town,بلدة الحجر الأسود,translated,template-example,place — translatable — so translate
-iron_mountain,Iron Mountain,الجبل الحديدي,translated,template-example,place — translatable — so translate
-darkmoor,Darkmoor,داركمور,transliterated,template-example,place — invented name with no translatable meaning; Arabic spelling fixed by batch approval
-brows_male_humanoid_01,BrowsMaleHumanoid01,,never-translate,template-example,internal asset/mesh id — invisible to players; NEVER translated (SKILL.md §1.3)
-<name>,<source>,<arabic>,<translated|transliterated|never-translate|exception|project-setting>,template-example,<note — WHY this type was chosen>
+key,source,arabic,type,approved_in,note,status,category
+_project_meta,digits,0-9,project-setting,template-example,project-chosen digit system (0-9 default) — every QA check must enforce THIS recorded system. EXAMPLE ROWS BELOW ARE SHAPE ILLUSTRATIONS — never binding — replace with this project's actual terms before approval,illustrative,setting
+_project_meta,gender-policy,masculine-default,project-setting,template-example,how the text addresses player gender: masculine-default | neutral-rephrase | both-forms — decide BEFORE translating (SKILL.md §3 gender),illustrative,setting
+_project_meta,punctuation-policy,arabic-punct+isolates,project-setting,template-example,Arabic punctuation + bidi-isolate policy (SKILL.md §3 punctuation_and_bidi),illustrative,setting
+_project_meta,diacritics-policy,light-on-new-names,project-setting,template-example,light diacritics on new transliterated names by default; full vocalization only for children/educational projects,illustrative,setting
+_project_meta,digit-separators,"decimal ٫ · thousands ٬",project-setting,template-example,used ONLY with Eastern digits — Western digits keep the game's existing separators,illustrative,setting
+king,King,ملك,translated,template-example,rank — natural Arabic equivalent exists,illustrative,rank
+ceo,CEO,رئيس تنفيذي,translated,template-example,rank — natural Arabic equivalent exists,illustrative,rank
+queen,Queen,ملكة,translated,template-example,rank,illustrative,rank
+duke,Duke,دوق,transliterated,template-example,no Arabic equivalent — write the sound,illustrative,rank
+chief,Chief,رئيس القبيلة,translated,template-example,default for a tribal/clan chief — approve per project; alternatives: زعيم · قائد,illustrative,rank
+captain,Captain,قبطان,translated,template-example,rank,illustrative,rank
+quest,Quest,المهمة,translated,template-example,core game term,illustrative,ui
+inventory,Inventory,المخزون,translated,template-example,core game term,illustrative,ui
+respawn,Respawn,إعادة الإحياء,translated,template-example,core game term,illustrative,ui
+save,Save,حفظ,translated,template-example,UI button — keep short,illustrative,ui
+settings,Settings,الإعدادات,translated,template-example,menu,illustrative,menu
+health,Health,الصحة,translated,template-example,stat,illustrative,stat
+level,Level,المستوى,translated,template-example,stat,illustrative,stat
+boss,Boss,زعيم,translated,template-example,enemy — MUST differ from chief's value in the same project (collision check: scripts/glossary_validate.py),illustrative,enemy
+treasure,Treasure,الكنز,translated,template-example,item,illustrative,item
+black_stone_town,Black Stone Town,بلدة الحجر الأسود,translated,template-example,place — translatable — so translate,illustrative,place
+iron_mountain,Iron Mountain,الجبل الحديدي,translated,template-example,place — translatable — so translate,illustrative,place
+darkmoor,Darkmoor,داركمور,transliterated,template-example,place — invented name with no translatable meaning; Arabic spelling fixed by batch approval,illustrative,place
+brows_male_humanoid_01,BrowsMaleHumanoid01,,never-translate,template-example,internal asset/mesh id — invisible to players; NEVER translated (SKILL.md §1.3),illustrative,internal
+<name>,<source>,<arabic>,<translated|transliterated|never-translate|exception|project-setting>,template-example,<note — WHY this type was chosen>,<status>,<category>

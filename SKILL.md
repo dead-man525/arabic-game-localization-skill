@@ -347,8 +347,9 @@ do not keep a second inline copy (two copies drift).
 ## 7. GLOSSARY TEMPLATE (SHAPE — replace with project terms)
 
 Use `references/glossary-template.csv` — the SINGLE source of truth for the glossary SHAPE
-(columns: `key,source,arabic,type,approved_in,note`; `type` ∈ translated | transliterated |
-never-translate | exception | project-setting). Its rows are ILLUSTRATIVE EXAMPLES, never
+(columns: `key,source,arabic,type,approved_in,note` plus optional `status,category`;
+`type` ∈ translated | transliterated | never-translate | exception | project-setting;
+`status` ∈ pending | approved | rejected | illustrative). Its rows are ILLUSTRATIVE EXAMPLES, never
 binding decisions — start the project glossary with the `_project_meta` rows (project-level settings,
 ONE ROW PER SETTING: setting name in `source`, value in `arabic` — digits system, wrap policy,
 name-style exceptions, gender policy, punctuation policy), then REPLACE every example row with
