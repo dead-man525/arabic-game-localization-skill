@@ -1,0 +1,19 @@
+key,source,arabic,type,note
+king,King,ملك,translated,rank — natural Arabic equivalent exists
+ceo,CEO,رئيس تنفيذي,translated,rank — natural Arabic equivalent exists
+queen,Queen,ملكة,translated,rank
+duke,Duke,دوق,transliterated,no Arabic equivalent — write the sound
+chief,Chief,زعيم,translated,rank
+captain,Captain,قبطان,translated,rank
+quest,Quest,المهمة,translated,core game term
+inventory,Inventory,المخزون,translated,core game term
+respawn,Respawn,إعادة الإحياء,translated,core game term
+save,Save,حفظ,translated,UI button — keep short
+settings,Settings,الإعدادات,translated,menu
+health,Health,الصحة,translated,stat
+level,Level,المستوى,translated,stat
+boss,Boss,الزعيم,translated,enemy
+treasure,Treasure,الكنز,translated,item
+black_stone_town,Black Stone Town,بلدة الحجر الأسود,translated,place — translatable, so translate
+iron_mountain,Iron Mountain,الجبل الحديدي,translated,place — translatable, so translate
+<name>,<source>,<arabic>,<translated|transliterated>,<note — WHY this type was chosen>
