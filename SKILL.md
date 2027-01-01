@@ -223,7 +223,7 @@ phase_8_human_lqa:
     The TM is updated from APPROVED batches only — it is the memory that keeps later
     batches consistent and the context-split decisions auditable (see phase_6).
 
-phase_8_5_dry_run:   # recommended on the FIRST project / major change — before the full build
+phase_8_5_dry_run:   # REQUIRED on the FIRST project and after any major change (tools/templates); recommended otherwise — before the full build
   - Apply the pipeline to 50-100 entries (the hardest class of entries), review the result,
     confirm the glossary and QA checks hold up, THEN scale to the full file.
   - Do NOT scale to the full corpus until the small sample is signed off.
