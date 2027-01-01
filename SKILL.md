@@ -209,7 +209,10 @@ phase_7_automated_qa:   # run before EVERY build
   - Do NOT pass a build with any unchecked item or any non-zero check.
 
 phase_8_human_lqa:
-  - Sample >=10% reviewed IN GAME, not in a spreadsheet.
+  - Sample >=10% reviewed IN GAME, not in a spreadsheet — STRATIFIED by risk, not uniformly random:
+    100% of short UI strings, 100% of culturally-sensitive lines, plus random dialogue/books to reach
+    the total. Record per-stratum percentages in the LQA report. In very large projects keep UI at
+    100% and scale the narrative sample — the goal is coverage of RISK, not uniform coverage.
   - Check: accuracy, consistency, tone, cultural fit, no truncation.
   - Log every note as: file | entry id | source | suggestion -> merge into loc/tm.csv
     (columns: key,source,arabic,context_tag,status; status ∈ approved | suggestion).
