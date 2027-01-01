@@ -206,7 +206,10 @@ phase_7_automated_qa:   # run before EVERY build
 phase_8_human_lqa:
   - Sample >=10% reviewed IN GAME, not in a spreadsheet.
   - Check: accuracy, consistency, tone, cultural fit, no truncation.
-  - Log every note as: file | entry id | source | suggestion -> merge into translation memory.
+  - Log every note as: file | entry id | source | suggestion -> merge into loc/tm.csv
+    (columns: key,source,arabic,context_tag,status; status ∈ approved | suggestion).
+    The TM is updated from APPROVED batches only — it is the memory that keeps later
+    batches consistent and the context-split decisions auditable (see phase_6).
 
 phase_8_5_dry_run:   # recommended on the FIRST project / major change — before the full build
   - Apply the pipeline to 50-100 entries (the hardest class of entries), review the result,

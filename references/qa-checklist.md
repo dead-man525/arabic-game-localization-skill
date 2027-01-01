@@ -61,6 +61,7 @@ Run every check before every build. Automated checks are cheap — never skip th
 ## Delivery check
 - [ ] Dry-run sample (50-100 entries) reviewed and signed off before the full build — REQUIRED on the first project and after any major change to tools or templates; recommended otherwise (see SKILL.md phase_8_5)
 - [ ] Glossary updated; every new term registered before use
+- [ ] Translation memory (loc/tm.csv) updated from approved batches
 - [ ] Package: full Data + install/readme + reports + SHA1 recorded
 - [ ] Previous version archived (never delete data)
 - [ ] Master report updated
