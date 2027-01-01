@@ -228,6 +228,39 @@ def check_bidi(e, cfg, rep):
                   "%d forbidden bidi-override control(s) (U+202A-U+202E) in target" % len(overrides))
 
 
+ARABIC_CHAR_RE = re.compile(r"[\u0600-\u06FF]")
+LATIN_PUNCT_RE = re.compile(r"[,?;]")
+SPACE_BEFORE_PUNCT_RE = re.compile(r"\s+[،؛؟.!,:]")
+DOUBLE_SPACE_RE = re.compile(r"(?<=\S)  (?=\S)")
+
+
+def _policy_view(text):
+    """Text with tokens MASKED (replaced by one placeholder char, not removed) so
+    whitespace checks see the spacing exactly as the translator wrote it."""
+    return COMBINED_TOKENS.sub("\uFFFD", strip_isolates(text))
+
+
+def check_spaces(e, cfg, rep):
+    tgt = _policy_view(e.tgt)
+    if SPACE_BEFORE_PUNCT_RE.search(tgt):
+        rep.error(e.file, e.key, "space-before-punct", "whitespace before punctuation")
+    if DOUBLE_SPACE_RE.search(tgt):
+        rep.error(e.file, e.key, "double-space", "double space inside text")
+
+
+def check_latin_punct(e, cfg, rep):
+    tgt = _policy_view(e.tgt)
+    if ARABIC_CHAR_RE.search(tgt) and LATIN_PUNCT_RE.search(tgt):
+        rep.error(e.file, e.key, "latin-punct",
+                  "Latin , ? ; inside an Arabic sentence (waiver = recorded exception)")
+
+
+def check_line_length(e, cfg, rep):
+    if cfg.max_line_chars and len(strip_isolates(e.tgt)) > cfg.max_line_chars:
+        rep.error(e.file, e.key, "line-length",
+                  "%d chars exceed the MEASURED project limit %d" % (len(strip_isolates(e.tgt)), cfg.max_line_chars))
+
+
 def check_census(e, cfg, rep):
     for term in cfg.forbidden:
         if term and term in e.tgt:
@@ -242,6 +275,9 @@ PER_ENTRY_CHECKS = [
     check_bidi,
     check_icu_plurals,
     check_untouched_bytes,
+    check_spaces,
+    check_latin_punct,
+    check_line_length,
     check_census,
 ]
 
@@ -319,9 +355,10 @@ def fmt_counter(c):
 # ---------------------------------------------------------------- config
 
 class Config:
-    def __init__(self, digits="western", forbidden=None):
+    def __init__(self, digits="western", forbidden=None, max_line_chars=None):
         self.digits = digits
         self.forbidden = forbidden or []
+        self.max_line_chars = max_line_chars
 
 
 def load_glossary_policy(path, rep):
@@ -359,11 +396,13 @@ def main(argv=None):
     ap.add_argument("--digits", choices=("western", "eastern", "auto"), default="western")
     ap.add_argument("--glossary", help="project glossary CSV (for --digits auto)")
     ap.add_argument("--forbidden", help="file with old term forms, one per line (census)")
+    ap.add_argument("--max-line-chars", type=int,
+                    help="MEASURED display-width limit for this project — target lines above it fail")
     ap.add_argument("--report", help="also write the report to this file")
     args = ap.parse_args(argv)
 
     rep = Report()
-    cfg = Config(forbidden=load_forbidden(args.forbidden))
+    cfg = Config(forbidden=load_forbidden(args.forbidden), max_line_chars=args.max_line_chars)
     cfg.digits = args.digits
     if args.digits == "auto":
         if not args.glossary:
