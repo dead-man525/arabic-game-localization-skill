@@ -1,0 +1,54 @@
+# Localization QA Checklist (general — any game)
+
+Run every check before every build. Automated checks are cheap — never skip them.
+
+## Automated checks (zero violations required)
+
+### Tag & variable integrity
+- [ ] Count of `<>[]{}%` chars identical in source and target, per entry
+- [ ] Every variable (`%s` `{0}` `{name}` `$VAR`) appears the SAME COUNT in target
+- [ ] Open/close tags balanced (`<b>...</b>`) — compared against errors already in source
+- [ ] No tag renamed or translated
+
+### Batch integrity
+- [ ] No change outside the declared batch list
+- [ ] No change to tag characters
+- [ ] Untouched lines copied byte-for-byte (no re-encoding)
+
+### Content integrity
+- [ ] Every number in source present in target — no invented numbers
+- [ ] Concatenated numbers decoded and read fully before claiming any loss
+- [ ] Zero leftover old term forms
+- [ ] Zero Eastern Arabic-Indic digits (0-9 only)
+- [ ] Zero spaces before punctuation
+- [ ] Zero double spaces
+- [ ] Same source string never translated two different ways
+- [ ] Every remaining Latin entry justified (internal name / deliberate exception)
+
+### Proper-noun decisions (Section 1 of SKILL.md)
+- [ ] Every title/rank/place/book name has a recorded decision (translated vs transliterated)
+- [ ] Transliterated names with a possible translation were confirmed with the user
+- [ ] Transliterated place/book names were confirmed by the user after the fact
+
+### Length & display
+- [ ] Over-long lines flagged (they break on auto-wrap and invert word order)
+- [ ] No auto-wrap applied to any line containing a tag
+- [ ] No auto-wrap at an assumed width — display width measured, not guessed
+- [ ] Font glyph coverage verified (no □ boxes)
+
+## Human checks (LQA)
+- [ ] >=10% sample reviewed IN GAME, not in a spreadsheet
+- [ ] Accuracy: meaning matches the source
+- [ ] Consistency: terms match the glossary
+- [ ] Tone: character voice preserved
+- [ ] Cultural fit: sensitive content reviewed
+- [ ] Display: text shown fully, no truncation, in all contexts
+- [ ] Every note logged as: file | entry id | source | suggestion
+
+## Delivery check
+- [ ] Glossary updated; every new term registered before use
+- [ ] Package: full Data + install/readme + reports + SHA1 recorded
+- [ ] Previous version archived (never delete data)
+- [ ] Master report updated
+- [ ] ONE direct download link delivered
+- [ ] In-game testing NOT claimed unless it actually happened
