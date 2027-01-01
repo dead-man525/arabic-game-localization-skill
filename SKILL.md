@@ -33,6 +33,8 @@ apply the RULE, not the example.
 - AUTOMATED   : EXECUTE scripts/qa_check.py (original vs modified), scripts/glossary_validate.py (on the
   glossary) and scripts/tokenize.py (protect before translation, restore after). Run them — never
   re-implement them per project; scripts/selftest.py must pass after any change to scripts/.
+- MACHINE MAP : AI-INDEX.yaml — machine-readable map (entry points, execution commands, exit-code
+  contract, audit history). Pointers only; SKILL.md remains the rules source.
 - NEVER  : rely on memory of these references. They are the source of truth.
 ```
 

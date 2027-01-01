@@ -1,0 +1,103 @@
+# AI-INDEX.yaml — machine-readable map of this skill
+# Audience: AI agents. POINTERS ONLY — the canonical rules live in SKILL.md and
+# references/qa-checklist.md; this file never overrides them and never duplicates their content.
+# History entries are immutable records (history does not drift), so this file is safe to extend.
+
+skill:
+  name: game-arabic-localization
+  version: 2.0.4
+  updated: 2027-01-02
+  repo: dead-man525/arabic-game-localization-skill
+  license: MIT
+  scope: "TEXT localization to Arabic only — RTL layout mirroring is OUT of scope (flag to user)"
+  install:
+    npx: "npx skills add dead-man525/arabic-game-localization-skill@game-arabic-localization"
+    manual_rule: "folder name MUST match the frontmatter `name` (game-arabic-localization)"
+    manual_paths:
+      - "~/.claude/skills/game-arabic-localization/"      # Claude Code, user-level
+      - "<repo>/.claude/skills/game-arabic-localization/" # Claude Code, project-level
+
+entry_points:              # read order for an agent starting a session
+  canonical_rules: "SKILL.md"                       # single source of truth for ALL rules
+  machine_map: "AI-INDEX.yaml"                      # this file — pointers, commands, history
+  qa_checklist_canonical: "references/qa-checklist.md"   # checklist source of truth ([AUTO]/[MANUAL]/[GATE] tags)
+  qa_checklist_arabic: "references/qa-checklist.ar.md"   # translation; must be synced in the same commit
+  glossary_shape: "references/glossary-template.csv"     # copy at project start (_project_meta rows + example rows)
+  lessons: "references/lessons.md"                       # documented lessons — single copy
+  extraction_schema: "references/extraction-schema.csv"  # shape of the extraction CSV
+  approval_table_example: "references/approval-table-example.md"
+  rejections_log_template: "references/rejections-log-template.csv"
+
+execution:                 # EXECUTE these tools; never re-implement them per project
+  python_requirement: "3.8+, standard library only"
+  selftest:
+    command: "python3 scripts/selftest.py"
+    when: "after ANY change to scripts/ — a failing test must never be committed"
+    last_result: "30/30 passed"
+  qa_gate:
+    command: "python3 scripts/qa_check.py --original ORIGINAL --modified MODIFIED"
+    modes: ["line (default: file trees, line-by-line)", "csv: --format csv --key-col --src-col --tgt-col", "json: --format json"]
+    flags: ["--digits western|eastern|auto", "--glossary FILE (for --digits auto)", "--forbidden FILE (old-form census)", "--max-line-chars N (character proxy of the MEASURED width)", "--report FILE"]
+    when: "before EVERY build — every ERROR must be fixed; attach the report to the build"
+  tokenize:
+    protect: "python3 scripts/tokenize.py protect --in FILE"
+    restore: "python3 scripts/tokenize.py restore --in FILE.protected --map FILE.tokens.json"
+    when: "phase_4 BEFORE translation / after translation — mechanical protection & verification"
+  glossary_validation:
+    command: "python3 scripts/glossary_validate.py --glossary FILE"
+    when: "whenever the project glossary is created or edited"
+
+exit_code_contract:
+  qa_check: {0: "pass", 1: "violations found", 2: "usage/environment error"}
+  tokenize: {0: "ok", 2: "usage error (incl. pre-marked ⟦⟧ input)", 3: "verification failure (token dropped/duplicated)"}
+  glossary_validate: {0: "no errors (warnings possible)", 1: "errors found", 2: "usage error"}
+
+workflow_gates:            # non-negotiable stops (details in SKILL.md §2)
+  gate_1: "phase_1_5_engine_readiness — pseudo-Arabic in-game BEFORE any translation work"
+  gate_2: "phase_8_5_dry_run — 50-100 entries signed off: REQUIRED on first project and after major changes"
+  qa_gate: "phase_7 — qa_check.py exit code 0 before EVERY build"
+  approval_gate: "§1.4 — ONE approval table; no term locks without approval; rejections logged WITH reasons"
+
+audit_history:             # 4 audit rounds; every fix = one commit named with its ID
+  round_0:
+    version: 1.x
+    scope: "initial critique cycles (commits e76fd1c..b733adb)"
+  round_1:
+    version: 2.0.0
+    ids: "P-01..P-38"
+    highlights:
+      - "P-01 scripts/ toolset (qa_check / tokenize / glossary_validate / selftest)"
+      - "P-02 engine-readiness gate (phase_1_5)"
+      - "P-07 placeholder protection BEFORE translation (phase_4/phase_5 reorder)"
+      - "P-08 one-translation rule on KEY level, not source text"
+  round_2:
+    version: 2.0.1
+    ids: "R-01..R-08"
+    highlights:
+      - "R-01 binary assets skipped / one WARN when changed"
+      - "R-02 usage errors exit 2"
+      - "R-03 duplicate CSV/JSON keys flagged (data-loss gap in the gate itself)"
+      - "R-04 digit-adjacent separators exempt from Latin-punct check"
+      - "R-05 protect refuses pre-marked input"
+  round_3:
+    version: 2.0.2
+    ids: "D-01..D-07"
+    highlights:
+      - "D-01 double-delimiter token leak fixed: {{count}} ${score} [[wiki]] fully tokenized (silent-corruption path)"
+      - "D-02 dead glossary rows (empty key/source) = errors"
+      - "D-03 mixed dir/file inputs = clear usage error"
+      - "D-07 permanent integration test: protect -> translate -> restore -> gate"
+  round_4:
+    version: 2.0.3
+    ids: "F-01..F-08"
+    highlights:
+      - "F-04 restored lost section 2.1 (loc/ workspace convention — refs pointed to it from 4 places)"
+      - "F-07 README flow arrow order fixed (translate after protection, gate first)"
+      - "F-08 Eastern digits without digit-separators setting = error"
+
+validation_status:
+  date: 2027-01-02
+  selftest: "30/30 passed"
+  byte_audit: "17 files clean: no BOM/CRLF/tabs/trailing-whitespace/hidden-or-bidi-override control chars"
+  cross_references: "all referenced paths exist; every phase_* mention resolves; ar/en checklist parity 49==49"
+  remote_sync: "origin/main == local main (pushed with per-fix commits)"
