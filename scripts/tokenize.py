@@ -41,6 +41,11 @@ def protect_text(text):
 def cmd_protect(args):
     src = pathlib.Path(args.in_)
     text = src.read_text(encoding="utf-8")
+    if TOKEN_OPEN in text or TOKEN_CLOSE in text:
+        print("tokenize: %s already contains token markers %s / %s — a pre-marked file corrupts the "
+              "restore map; protect the ORIGINAL untranslated file only" % (src, TOKEN_OPEN, TOKEN_CLOSE),
+              file=sys.stderr)
+        return 2
     protected, mapping = protect_text(text)
     out = pathlib.Path(args.out) if args.out else src.with_name(src.name + ".protected")
     mapf = pathlib.Path(args.map) if args.map else src.with_name(src.name + ".tokens.json")
@@ -110,13 +115,11 @@ def main(argv=None):
     args = ap.parse_args(argv)
     try:
         if args.cmd == "protect":
-            cmd_protect(args)
-        else:
-            cmd_restore(args)
+            return cmd_protect(args) or 0
+        return cmd_restore(args) or 0
     except OSError as exc:
         print("tokenize: %s" % exc, file=sys.stderr)
         return 2
-    return 0
 
 
 if __name__ == "__main__":
