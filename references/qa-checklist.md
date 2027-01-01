@@ -20,7 +20,7 @@ Run every check before every build. Automated checks are cheap — never skip th
 - [ ] File encoding, BOM state and CRLF/LF pattern unchanged per file (byte rules — qa_check.py)
 
 ### Content integrity
-- [ ] The project-level settings are recorded in the glossary (digits system, wrap policy, name-style exceptions) BEFORE first translation — see `_project_meta` row in glossary-template.csv
+- [ ] The project-level settings are recorded as _project_meta rows in the glossary BEFORE first translation: digits system, wrap policy, name-style exceptions, gender policy, punctuation policy — see glossary-template.csv
 - [ ] Every number in source present in target — no invented numbers
 - [ ] Concatenated numbers decoded and read fully before claiming any loss
 - [ ] Zero leftover old term forms

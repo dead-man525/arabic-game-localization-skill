@@ -161,7 +161,8 @@ phase_2_extract:
 phase_3_glossary:
   - Build BEFORE translating. Apply Section 1 decision framework to every proper noun.
   - Mark explicitly: always-translate / transliterate / never-translate.
-  - Record the project-level settings in the project row of the glossary (digits=N-N, wrap policy, name-style exceptions).
+  - Record the project-level settings in the glossary as _project_meta rows, one per setting
+    (digits=0-9|arabic-indic, wrap policy, name-style exceptions, gender policy, punctuation policy).
 
 phase_4_placeholder_protection:   # BEFORE translation — never after
   - Replace every tag/variable with an inert token before translation; restore after —
@@ -338,9 +339,10 @@ cultural_sensitivity:
 
 Use `references/glossary-template.csv` — the SINGLE source of truth for the glossary SHAPE
 (columns: `key,source,arabic,type,approved_in,note`). Its rows are ILLUSTRATIVE EXAMPLES, never
-binding decisions — start the project glossary with the `_project_meta` row (project-level settings:
-digits system, wrap policy, name-style exceptions), then REPLACE every example row with THIS PROJECT'S
-actual terms before approval. Every example row says `template-example` in approved_in — an
+binding decisions — start the project glossary with the `_project_meta` rows (project-level settings,
+ONE ROW PER SETTING: setting name in `source`, value in `arabic` — digits system, wrap policy,
+name-style exceptions, gender policy, punctuation policy), then REPLACE every example row with
+THIS PROJECT'S actual terms before approval. Every example row says `template-example` in approved_in — an
 unapproved placeholder, never a lockable decision. Never maintain a second inline copy here (two copies drift).
 
 ---

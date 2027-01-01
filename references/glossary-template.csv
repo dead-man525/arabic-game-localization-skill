@@ -1,5 +1,7 @@
 key,source,arabic,type,approved_in,note
 _project_meta,digits,0-9,project-setting,template-example,project-chosen digit system (0-9 default) — every QA check must enforce THIS recorded system. EXAMPLE ROWS BELOW ARE SHAPE ILLUSTRATIONS — never binding — replace with this project's actual terms before approval
+_project_meta,gender-policy,masculine-default,project-setting,template-example,how the text addresses player gender: masculine-default | neutral-rephrase | both-forms — decide BEFORE translating (SKILL.md §3 gender)
+_project_meta,punctuation-policy,arabic-punct+isolates,project-setting,template-example,Arabic punctuation + bidi-isolate policy (SKILL.md §3 punctuation_and_bidi)
 king,King,ملك,translated,template-example,rank — natural Arabic equivalent exists
 ceo,CEO,رئيس تنفيذي,translated,template-example,rank — natural Arabic equivalent exists
 queen,Queen,ملكة,translated,template-example,rank
