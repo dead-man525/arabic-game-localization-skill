@@ -19,4 +19,5 @@ boss,Boss,الزعيم,translated,template-example,enemy — ILLUSTRATIVE ONLY: 
 treasure,Treasure,الكنز,translated,template-example,item
 black_stone_town,Black Stone Town,بلدة الحجر الأسود,translated,template-example,place — translatable — so translate
 iron_mountain,Iron Mountain,الجبل الحديدي,translated,template-example,place — translatable — so translate
-<name>,<source>,<arabic>,<translated|transliterated>,<batch-id or user sign-off>,<note — WHY this type was chosen>
+brows_male_humanoid_01,BrowsMaleHumanoid01,,never-translate,template-example,internal asset/mesh id — invisible to players; NEVER translated (SKILL.md §1.3)
+<name>,<source>,<arabic>,<translated|transliterated|never-translate|exception|project-setting>,<batch-id or user sign-off>,<note — WHY this type was chosen>

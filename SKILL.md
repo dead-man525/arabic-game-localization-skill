@@ -160,7 +160,8 @@ phase_2_extract:
 
 phase_3_glossary:
   - Build BEFORE translating. Apply Section 1 decision framework to every proper noun.
-  - Mark explicitly: always-translate / transliterate / never-translate.
+  - Mark explicitly with the glossary type enum: translated / transliterated / never-translate
+    (internal ids and deliberate engine exceptions — §1.3) / exception.
   - Record the project-level settings in the glossary as _project_meta rows, one per setting
     (digits=0-9|arabic-indic, wrap policy, name-style exceptions, gender policy, punctuation policy).
 
@@ -338,7 +339,8 @@ cultural_sensitivity:
 ## 7. GLOSSARY TEMPLATE (SHAPE — replace with project terms)
 
 Use `references/glossary-template.csv` — the SINGLE source of truth for the glossary SHAPE
-(columns: `key,source,arabic,type,approved_in,note`). Its rows are ILLUSTRATIVE EXAMPLES, never
+(columns: `key,source,arabic,type,approved_in,note`; `type` ∈ translated | transliterated |
+never-translate | exception | project-setting). Its rows are ILLUSTRATIVE EXAMPLES, never
 binding decisions — start the project glossary with the `_project_meta` rows (project-level settings,
 ONE ROW PER SETTING: setting name in `source`, value in `arabic` — digits system, wrap policy,
 name-style exceptions, gender policy, punctuation policy), then REPLACE every example row with
