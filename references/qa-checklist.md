@@ -19,7 +19,7 @@ Run every check before every build. Automated checks are cheap — never skip th
 - [ ] Every number in source present in target — no invented numbers
 - [ ] Concatenated numbers decoded and read fully before claiming any loss
 - [ ] Zero leftover old term forms
-- [ ] Zero Eastern Arabic-Indic digits (0-9 only)
+- [ ] Zero violations of the chosen digit system (default: 0-9; Eastern digits only if explicitly chosen in the glossary)
 - [ ] Zero spaces before punctuation
 - [ ] Zero double spaces
 - [ ] Same source string never translated two different ways
@@ -51,5 +51,5 @@ Run every check before every build. Automated checks are cheap — never skip th
 - [ ] Package: full Data + install/readme + reports + SHA1 recorded
 - [ ] Previous version archived (never delete data)
 - [ ] Master report updated
-- [ ] ONE direct download link delivered
+- [ ] Package archive delivered — and a direct link delivered ONLY on explicit user request (full game text is copyrighted; public redistribution needs consent)
 - [ ] In-game testing NOT claimed unless it actually happened

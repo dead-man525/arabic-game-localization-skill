@@ -51,7 +51,8 @@ STEP_1_can_it_be_translated:
          king  -> ملك
          CEO   -> رئيس تنفيذي
          queen -> ملكة
-  NO (no clear Arabic equivalent exists) -> TRANSLITERATE (write the sound in Arabic letters).
+  NO (no clear Arabic equivalent exists) -> TRANSLITERATE (write the sound in Arabic letters)
+         AND ADD TO THE BATCH DECISION TABLE (see 1.4) — no silent transliteration, even for titles.
          duke  -> دوق
          Jarl  -> يارل   (a culture-specific rank with no Arabic counterpart)
 
@@ -68,7 +69,8 @@ STEP_1_can_it_be_translated:
   YES -> TRANSLATE it.
          "Black Stone Town" -> بلدة الحجر الأسود
          "Iron Mountain"    -> الجبل الحديدي
-  NO (translation has no meaning / is not a real name) -> TRANSLITERATE.
+  NO (translation has no meaning / is not a real name) -> TRANSLITERATE
+         AND ADD TO THE BATCH DECISION TABLE (see 1.4).
          invented fantasy names with no semantic content -> write the sound in Arabic letters.
 
 STEP_2_after_transliterating_place_or_book_names:
@@ -86,6 +88,7 @@ STEP_2_after_transliterating_place_or_book_names:
 - Internal/code names (e.g. BrowsMaleHumanoid01, AudioTemplateWolf) are NEVER translated — invisible to players.
 - Some games ship deliberate exceptions (a conlang, a song, a developer string). Respect them; do not "fix" them.
 - APPROVAL IS THE TRIGGER FOR LOCK: a term is only locked once the user approves it (in the batch table or by sign-off). No lock, no consistency.
+- NO SILENT TRANSLITERATION: every term written as transliteration (title, rank, place, book, item, faction...) is presented in the batch decision table for one-time approval. A transliterated term is never locked without approval, not even a title.
 ```
 
 ### 1.4 Batch approval — the DEFAULT for many names  ★
@@ -145,7 +148,7 @@ phase_7_automated_qa:   # run before EVERY build — all must be zero
     - out_of_batch: no change outside the declared batch list
     - numbers: every number in source present in target; no invented numbers
     - stale_terms: zero leftover old term forms
-    - eastern_digits: zero (use 0-9)
+    - digits_system: enforce the system chosen in the glossary (default: 0-9); zero violations of the chosen system
     - double_spaces: zero
     - consistency: same source string never translated two different ways
     - length: over-long lines flagged (they break on auto-wrap and invert word order)
@@ -159,7 +162,11 @@ phase_8_human_lqa:
 phase_9_build_and_package:
   - Build from the approved base, never from a hand-edited copy.
   - One package: full Data folder + install/readme (install + rollback steps) + review reports.
-  - Record size + SHA1 + entry count. Upload. Deliver ONE direct link.
+  - Record size + SHA1 + entry count. Deliver the package as an archive.
+  - Upload (and deliver any direct link) ONLY on the user's explicit request.
+    Never upload silently: full game text is copyrighted — public redistribution needs
+    the user's explicit consent; otherwise deliver the archive locally for the user to
+    share privately.
 
 phase_10_archive_and_track:
   - Archive every version. Update the master report with each package. Keep a remaining-work inventory.
@@ -189,7 +196,10 @@ plurals:
   - Many games expect only two and break in Arabic. Use whole-sentence messages with plural selectors, never fragment assembly.
 
 digits_and_dates:
-  - Western digits (0-9) in most game UIs. Pick ONE system, use it everywhere.
+  - DEFAULT POLICY: Western digits (0-9) — the standard in games. Use 0-9 everywhere by default.
+  - EXCEPTION: Eastern Arabic-Indic digits are allowed ONLY when the user explicitly chooses them
+    for a market/project at glossary time. One system, chosen once and recorded in the glossary —
+    and the QA checks must enforce THAT system, not a fixed blanket.
   - Concatenated numbers are NOT missing numbers — decode and read the full line before claiming loss.
   - Mirrored/split dates: the SOURCE file is the reference, never the stored form.
   - Unify date format across all text.
@@ -258,7 +268,8 @@ cultural_sensitivity:
 - [ ] Package: full Data + install/readme + reports + SHA1 recorded
 - [ ] Previous version archived (never delete data)
 - [ ] Master report updated
-- [ ] ONE direct download link delivered
+- [ ] Package archive delivered (install/readme + reports + SHA1)
+- [ ] Upload + direct link delivered ONLY on explicit user request (full game text is copyrighted — public redistribution needs consent)
 - [ ] In-game testing NOT claimed unless it actually happened
 ```
 
