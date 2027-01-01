@@ -11,6 +11,10 @@ This skill localizes **any** game's text into Arabic. It teaches **principles an
 decision rules**, not one game's lore. Examples below are illustrative only —
 apply the RULE, not the example.
 
+> **Scope:** TEXT only. RTL *layout mirroring* (menus, HUD, inventory grids, arrows) is
+> engine/UI work — outside this skill's scope; flag it to the user during planning, do not
+> attempt it from here.
+
 > **ملخص عربي للقواعد الصلبة (النص الإنجليزي أدناه هو المرجع التفصيلي):**
 > 1) المعنى والأرقام والتواريخ من ملف اللغة المصدر؛ أما العرض ومواقع الوسوم فمن البايتات
 >    المخزّنة كما يقرؤها المحرك — ولا يُدقَّق وسم أو رقم عبر مخرَج دالة فكّ عرض.
