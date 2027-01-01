@@ -23,7 +23,8 @@ Run every check before every build. Automated checks are cheap — never skip th
 - [ ] Zero violations of the recorded digit system (default: 0-9; Eastern digits only if explicitly chosen in the glossary as a project-level setting)
 - [ ] Zero spaces before punctuation
 - [ ] Zero double spaces
-- [ ] Same source string never translated two different ways
+- [ ] Every KEY maps to exactly ONE target string
+- [ ] Identical source text under DIFFERENT keys translates differently ONLY with a verified context reason, recorded in the translation memory (file | key | reason)
 - [ ] Every remaining Latin entry justified (internal name / deliberate exception)
 
 ### Proper-noun decisions (Section 1 of SKILL.md)

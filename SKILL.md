@@ -165,6 +165,10 @@ phase_6_batch_unification:
   - After initial translation, unify mechanically in small auditable batches:
     terms | dates | names | visible UI text | mechanical fixes (digits/spaces) | duplications.
   - Each batch = an explicit entry list (file + id). NEVER blind global find-replace.
+  - Unify by KEY, not by source text: identical source strings under DIFFERENT keys may
+    legitimately translate differently by context (Open = افتح for a button vs مفتوح for a
+    state; Save = احفظ vs توفير). Verify context before unifying, and record every intentional
+    split (file | key | reason) in the translation memory.
 
 phase_7_automated_qa:   # run before EVERY build
   - Run references/qa-checklist.md IN FULL (automated + human + delivery sections).
