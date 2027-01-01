@@ -87,14 +87,20 @@ def main(argv=None):
         if status and status not in STATUS_ENUM:
             problems.append(("ERROR", "row %d (%s): status %r not in %s" % (n, key, status, sorted(STATUS_ENUM))))
 
+        if key == "_project_meta":
+            # one row per setting — uniqueness is per setting NAME in `source`, not per key
+            name = source.strip()
+            if name in settings:
+                problems.append(("ERROR", "row %d: duplicate _project_meta setting %r (set at row %d)"
+                                 % (n, name, settings[name])))
+            else:
+                settings[name] = arabic.strip()
+            continue
+
         if key in seen_keys:
             problems.append(("ERROR", "row %d: duplicate key %r (first at row %d)" % (n, key, seen_keys[key])))
         else:
             seen_keys[key] = n
-
-        if key == "_project_meta":
-            settings[source.strip()] = arabic.strip()
-            continue
 
         s_norm, a_norm = source.strip().lower(), arabic.strip()
         if s_norm:
@@ -126,8 +132,7 @@ def main(argv=None):
     for level, msg in problems:
         print("%-5s %s" % (level, msg))
     print("glossary_validate: %d ERROR | %d WARN | %d term row(s), %d setting row(s)"
-          % (len(errors), len(problems) - len(errors),
-             len(seen_keys) - len(settings), len(settings)))
+          % (len(errors), len(problems) - len(errors), len(seen_keys), len(settings)))
     return 1 if errors else 0
 
 
