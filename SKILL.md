@@ -1,6 +1,6 @@
 ---
 name: game-arabic-localization
-description: General skill for localizing ANY game's text into Arabic — UI, dialogue, books, item/place/title names. Use for: extracting game strings, building a binding glossary, translating with context, protecting placeholders/tags, unifying terms across thousands of entries, running automated QA, handling RTL/gender/plurals, and packaging a testable build. NOT specific to any single game.
+description: General skill for localizing ANY game's text into Arabic — UI, dialogue, books, item/place/title names. Use for: extracting game strings, building a binding glossary, batch-approving proper-noun decisions (transliterations never proceed silently), translating with context, protecting placeholders/tags, unifying terms across thousands of entries, running automated QA, handling RTL/gender/plurals, and packaging a testable build. NOT specific to any single game.
 ---
 
 # Game Text Localization into Arabic — GENERAL SKILL
@@ -9,14 +9,22 @@ This skill localizes **any** game's text into Arabic. It teaches **principles an
 decision rules**, not one game's lore. Examples below are illustrative only —
 apply the RULE, not the example.
 
+> **ملخص عربي للقواعد الصلبة (النص الإنجليزي أدناه هو المرجع التفصيلي):**
+> 1) المعنى والأرقام والتواريخ من ملف اللغة المصدر؛ أما العرض ومواقع الوسوم فمن البايتات
+>    المخزّنة كما يقرؤها المحرك — ولا يُدقَّق وسم أو رقم عبر مخرَج دالة فكّ عرض.
+> 2) الوسوم والمتغيرات تُنسخ حرفيًا وبالعدد نفسه، والأسطر غير المعدّلة تُنسخ بايتًا بايت.
+> 3) لا تثبيت لأي مصطلح قبل اعتماده في جدول اعتماد واحد (دفعة واحدة)، والمرفوض يُسجَّل مع سببه.
+> 4) حدود الطول تُقاس لكل مشروع ولكل عنصر واجهة — لا ثوابت عالمية، ولا لفّ آلي لسطر فيه وسم.
+> 5) لا حذف بيانات (كل نسخة تُؤرشف)، ولا رفع علني إلا بإذن صريح (النصوص محفوظة بحقوق الناشر)، ولا ادعاء اختبار داخل اللعبة لم يحدث.
+
 ---
 
 ## 0.1 READING PROTOCOL ★ (do this at every session start)
 
 ```yaml
-- FIRST  : open references/glossary-template.csv — it is the START of every project glossary. Copy it, then extend it.
+- FIRST (when building or extending a project glossary): open references/glossary-template.csv — it is the START of every project glossary. Copy it, then extend it.
 - BEFORE BUILD : open references/qa-checklist.md — run every check it lists; all automated checks must reach zero.
-- NEVER  : rely on memory of these two files. They are the source of truth for the checklist and the glossary shape.
+- NEVER  : rely on memory of these two files. They are the source of truth.
 ```
 
 ---
@@ -24,7 +32,10 @@ apply the RULE, not the example.
 ## 0. CORE PRINCIPLES (non-negotiable)
 
 ```yaml
-P1_source_of_truth: "The ORIGINAL source-language file is the only truth. Never trust a stored/mirrored form."
+P1_source_of_truth: "MEANING, NUMBERS, DATES: the ORIGINAL source-language file is the only truth.
+    RENDERING, TAG POSITIONS, storage conventions: the stored bytes AS THE ENGINE READS THEM
+    are the truth. Never audit tags or numbers through a display-decoder's output — the inverse
+    reorders tags and digits (a healthy stored line reads broken; a broken one reads healthy)."
 P2_placeholders: "Tags and variables are copied VERBATIM, same count. Never translate, rename, or drop them."
 P3_no_fragment_assembly: "Never build sentences from fragments in code. One full sentence with named variables."
 P4_no_key_translation: "Never translate keys, IDs, file names, or internal identifiers."
@@ -54,7 +65,8 @@ STEP_1_can_it_be_translated:
   NO (no clear Arabic equivalent exists) -> TRANSLITERATE (write the sound in Arabic letters)
          AND ADD TO THE BATCH DECISION TABLE (see 1.4) — no silent transliteration, even for titles.
          duke  -> دوق
-         Jarl  -> يارل   (a culture-specific rank with no Arabic counterpart)
+         Jarl  -> يارل   (a culture-specific rank with no Arabic counterpart;
+                          attested variants يارل/جارل — the project glossary's approved form wins)
 
 STEP_2_translation_gives_weird_or_wrong_meaning:
   -> TRANSLITERATE instead, BUT ONLY INTO THE BATCH DECISION TABLE (see 1.4).
@@ -82,7 +94,7 @@ STEP_2_after_transliterating_place_or_book_names:
 ### 1.3 Universal rules for ALL proper nouns
 
 ```yaml
-- Record EVERY decision in the glossary: term | source | chosen Arabic | type (translated/transliterated) | note.
+- Record EVERY decision in the glossary: term | source | chosen Arabic | type (translated/transliterated) | approved_in (batch id / date / user sign-off) | note.
 - Consistency beats brilliance: once a term is approved, use it EVERYWHERE, in every file, every batch.
 - When several translations are possible: the FIRST APPROVED translation wins and is locked (see 1.4) — never the first string to appear. Never vary after approval.
 - Internal/code names (e.g. BrowsMaleHumanoid01, AudioTemplateWolf) are NEVER translated — invisible to players.
@@ -103,9 +115,19 @@ In any game with MANY proper nouns (hundreds or thousands), never ask one name a
 3_approve_once: the user marks rows Approve / Change / Skip — most rows are accepted as-is; only exceptions need per-row editing.
 4_lock:     on approval, write the rows into the glossary (source -> Arabic) and lock them. Until approval, they are NOT locked.
 5_exceptions: reserve single, per-name questions ONLY for a genuinely ambiguous case that cannot be resolved from the batch — one specific name, never the routine.
+6_rejected_log: every row marked Skip/Change MUST carry a one-line reason, persisted with the
+            table. Rejected look-alike pairs are usually TWO DIFFERENT ENTITIES, not drift
+            (attested cases: Secunda the moon ≠ a verb typo; the "Retching Netch" tavern ≠
+            the Reach region; Thorald / Thorbald / Thorbad = three distinct characters).
+            Without the reason on record, a later agent re-proposes the same wrong unification.
 ```
 
-Never present an endless series of individual questions for hundreds of names. The interactive tool helps, but the workflow is: table once, review once, lock once.
+Approval happens ONCE (one table); application may run in declared entry-list batches
+(phase_6). A unification campaign applies COMPLETELY in one guarded pass after approval —
+partial application leaves the corpus in a mixed state (one name in four spellings across
+files), which is how drift accumulates in the first place.
+
+Never present an endless series of individual questions for hundreds of names. The workflow is: table once, review once, lock once.
 
 ---
 
@@ -124,6 +146,7 @@ phase_2_extract:
 phase_3_glossary:
   - Build BEFORE translating. Apply Section 1 decision framework to every proper noun.
   - Mark explicitly: always-translate / transliterate / never-translate.
+  - Record the project-level settings in the project row of the glossary (digits=N-N, wrap policy, name-style exceptions).
 
 phase_4_translate:
   - Contextual, never literal. Polysemous words translate by MEANING, not dictionary default.
@@ -142,17 +165,10 @@ phase_6_batch_unification:
     terms | dates | names | visible UI text | mechanical fixes (digits/spaces) | duplications.
   - Each batch = an explicit entry list (file + id). NEVER blind global find-replace.
 
-phase_7_automated_qa:   # run before EVERY build — all must be zero
-  checks:
-    - tag_chars: count of <>[]{}% identical in source and target
-    - out_of_batch: no change outside the declared batch list
-    - numbers: every number in source present in target; no invented numbers
-    - stale_terms: zero leftover old term forms
-    - digits_system: enforce the system chosen in the glossary (default: 0-9); zero violations of the chosen system
-    - double_spaces: zero
-    - consistency: same source string never translated two different ways
-    - length: over-long lines flagged (they break on auto-wrap and invert word order)
-    - latin_leftovers: every remaining Latin entry justified (internal / deliberate exception)
+phase_7_automated_qa:   # run before EVERY build
+  - Run references/qa-checklist.md IN FULL (automated + human + delivery sections).
+  - Do NOT re-list the checks here — that reference is their SINGLE source of truth.
+  - Do NOT pass a build with any unchecked item or any non-zero check.
 
 phase_8_human_lqa:
   - Sample >=10% reviewed IN GAME, not in a spreadsheet.
@@ -198,8 +214,8 @@ plurals:
 digits_and_dates:
   - DEFAULT POLICY: Western digits (0-9) — the standard in games. Use 0-9 everywhere by default.
   - EXCEPTION: Eastern Arabic-Indic digits are allowed ONLY when the user explicitly chooses them
-    for a market/project at glossary time. One system, chosen once and recorded in the glossary —
-    and the QA checks must enforce THAT system, not a fixed blanket.
+    for a market/project. One system, chosen once at glossary time and RECORDED as a project-level
+    setting row in the project row of the glossary. The QA check enforces THAT recorded system.
   - Concatenated numbers are NOT missing numbers — decode and read the full line before claiming loss.
   - Mirrored/split dates: the SOURCE file is the reference, never the stored form.
   - Unify date format across all text.
@@ -222,7 +238,7 @@ cultural_sensitivity:
 ## 4. LENGTH & EXPANSION
 
 ```yaml
-- Arabic can expand or shrink ±30% vs English. Never assume equal length.
+- Arabic may expand or shrink text noticeably vs English (roughly 20-30% in typical cases — a heuristic, not a universal constant). Never assume equal length.
 - There is NO universal line-length constant. MEASURE the real display width for THIS
   project (engine + font + layout: what the game actually renders per line), then flag
   lines above that limit. Two limits may coexist: one for dialogue/subtitles, one for
@@ -253,6 +269,13 @@ cultural_sensitivity:
 - "Community localization thrives on player bug reports in a fixed format: id | source | suggestion."
 - "Embedding glyphs in the game's own font file avoids conflicts with font mods; too many font libraries cause crashes — cap at 3."
 - "Unify creature/item names with morphological rules, not per-name improvisation."
+- "Edit-distance-1 name pairs in a large corpus are ~99% inflection noise, and dozens are FALSE
+  FRIENDS — two different entities one letter apart. Context-check EVERY pair
+  (file | entry | line | neighbors) before any unification batch; log rejections with reasons."
+- "A legacy corpus translated before the glossary existed gets a unification campaign: census every
+  form -> context-verify pairs -> ONE approval table -> a single guarded application pass (the
+  re-encoder must reproduce untouched bytes exactly) -> gates proving nothing outside the declared
+  entries changed."
 ```
 
 ---
@@ -260,32 +283,20 @@ cultural_sensitivity:
 ## 6. DELIVERY CHECKLIST
 
 ```yaml
-- [ ] Glossary updated; every new term registered before use
-- [ ] All automated QA checks = zero violations
-- [ ] No change outside the declared batches
-- [ ] No change to tag characters
-- [ ] Font glyph coverage verified
-- [ ] Package: full Data + install/readme + reports + SHA1 recorded
-- [ ] Previous version archived (never delete data)
-- [ ] Master report updated
-- [ ] Package archive delivered (install/readme + reports + SHA1)
-- [ ] Upload + direct link delivered ONLY on explicit user request (full game text is copyrighted — public redistribution needs consent)
-- [ ] In-game testing NOT claimed unless it actually happened
+- Run references/qa-checklist.md IN FULL (automated + human + delivery sections) before every
+  build. It is the SINGLE source of truth for the checklist — this section deliberately does
+  NOT re-list it: a duplicated checklist drifts. The hard invariants those checks enforce
+  (archive-before-build, SHA1 recorded, no silent upload, no untested claims) are NEVER waived.
 ```
 
 ---
 
 ## 7. GLOSSARY TEMPLATE (copy per project)
 
-```csv
-key,source,arabic,type,note
-king,King,ملك,translated,rank
-ceo,CEO,رئيس تنفيذي,translated,rank
-duke,Duke,دوق,transliterated,no Arabic equivalent
-chief,Chief,زعيم,translated,rank
-black_stone_town,Black Stone Town,بلدة الحجر الأسود,translated,place
-<name>,<source>,<arabic>,<translated|transliterated>,<note>
-```
+Use `references/glossary-template.csv` — the SINGLE source of truth for the glossary shape
+(columns: `key,source,arabic,type,approved_in,note`). Copy it per project and extend it,
+starting with the `_project_meta` row for project-level settings (digits system, wrap policy,
+name-style exceptions). Never maintain a second inline copy here (two copies drift).
 
 ---
 
