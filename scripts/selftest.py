@@ -219,6 +219,30 @@ def main():
     ok, proc = run([str(HERE / "qa_check.py"), "--format", "csv", "--original", str(o6), "--modified", str(m6)], expect=0)
     check("D-04 trailing-space-only target difference is not context-split", ok and "context-split" not in proc.stdout)
 
+    # ---------- round-3: integration smoke (D-07) — protect -> translate -> restore -> gate ----------
+    iproj = tmp / "integ"; iproj.mkdir()
+    isrc = iproj / "s.txt"
+    isrc.write_text("You have {{count}} coins, ${name}!\nUse [b]wisely[/b], %d left.\n", encoding="utf-8")
+    ok, _ = run([str(HERE / "tokenize.py"), "protect", "--in", str(isrc)], expect=0)
+    iprot = isrc.with_name("s.txt.protected")
+    imod_text = "لديك ⟦T1⟧ من العملات يا ⟦T2⟧!\nاستخدمها ⟦T3⟧بحذر⟦T4⟧، بقي ⟦T5⟧.\n"
+    iprot.write_text(imod_text, encoding="utf-8")
+    ok, proc = run([str(HERE / "tokenize.py"), "restore", "--in", str(iprot),
+                    "--map", str(isrc.with_name("s.txt.tokens.json"))], expect=0)
+    check("D-07 integration: restore over reordered tokens round-trips",
+          ok and "{{count}}" in isrc.read_text(encoding="utf-8") and "${name}" in isrc.read_text(encoding="utf-8"))
+    iorig, imod = tmp / "integ" / "orig", tmp / "integ" / "mod"
+    iorig.mkdir(); imod.mkdir()
+    (iorig / "s.txt").write_text(isrc.read_text(encoding="utf-8"), encoding="utf-8")
+    (imod / "s.txt").write_text(isrc.read_text(encoding="utf-8"), encoding="utf-8")
+    ok, proc = run([str(HERE / "qa_check.py"), "--original", str(iorig), "--modified", str(imod)], expect=0)
+    check("D-07 integration: qa gate green on full pipeline output", ok)
+    # negative: a translation that drops tokens is caught at restore (exit 3)
+    iprot.write_text("لديك ⟦T1⟧ فقط.\n", encoding="utf-8")
+    ok, proc = run([str(HERE / "tokenize.py"), "restore", "--in", str(iprot),
+                    "--map", str(isrc.with_name("s.txt.tokens.json"))], expect=3)
+    check("D-07 integration: dropped tokens caught at restore", ok and "MISSING" in proc.stderr)
+
     failed = [r for r in results if not r[1]]
     print("\nselftest: %d/%d passed" % (len(results) - len(failed), len(results)))
     return 1 if failed else 0
