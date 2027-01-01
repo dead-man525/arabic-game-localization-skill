@@ -48,6 +48,12 @@ class Entry:
         self.raw_src, self.raw_tgt = raw_src, raw_tgt
 
 
+def usage_error(msg):
+    """Environment/usage failure — exit code 2, never conflated with violations (exit 1)."""
+    print("qa_check: %s" % msg, file=sys.stderr)
+    sys.exit(2)
+
+
 class Report:
     def __init__(self):
         self.items = []
@@ -68,7 +74,7 @@ class Report:
 def load_bytes_map(path):
     p = pathlib.Path(path)
     if not p.exists():
-        raise SystemExit("qa_check: path does not exist: %s" % p)
+        usage_error("path does not exist: %s" % p)
     if p.is_dir():
         return {str(f.relative_to(p)): f.read_bytes() for f in sorted(p.rglob("*")) if f.is_file()}
     return {p.name: p.read_bytes()}
@@ -120,7 +126,7 @@ def load_csv_rows(path, key_col, src_col, tgt_col):
         rows = list(csv.DictReader(fh))
     missing = [c for c in (key_col, src_col, tgt_col) if c not in (rows[0] if rows else {})]
     if missing:
-        raise SystemExit("qa_check: CSV %s is missing column(s): %s" % (path, ", ".join(missing)))
+        usage_error("CSV %s is missing column(s): %s" % (path, ", ".join(missing)))
     return {r[key_col]: r for r in rows}
 
 
@@ -143,7 +149,7 @@ def flatten_json(obj, prefix=""):
         for k, v in obj.items():
             out.update(flatten_json(v, "%s.%s" % (prefix, k) if prefix else k))
     elif isinstance(obj, list):
-        raise SystemExit("qa_check: JSON contains lists — flatten to keyed objects first")
+        raise ValueError("JSON contains lists — flatten to keyed objects first")
     elif isinstance(obj, str):
         out[prefix] = obj
     return out
@@ -371,7 +377,7 @@ def load_glossary_policy(path, rep):
         with open(path, encoding="utf-8-sig", newline="") as fh:
             rows = list(csv.DictReader(fh))
     except OSError as exc:
-        raise SystemExit("qa_check: cannot read glossary %s: %s" % (path, exc))
+        usage_error("cannot read glossary %s: %s" % (path, exc))
     for row in rows:
         if row.get("key") == "_project_meta" and row.get("source") == "digits":
             val = (row.get("arabic") or "").strip().lower()
@@ -411,7 +417,7 @@ def main(argv=None):
     cfg.digits = args.digits
     if args.digits == "auto":
         if not args.glossary:
-            raise SystemExit("qa_check: --digits auto requires --glossary")
+            usage_error("--digits auto requires --glossary")
         cfg.digits = load_glossary_policy(args.glossary, rep)
 
     orig_map, mod_map = load_bytes_map(args.original), load_bytes_map(args.modified)
