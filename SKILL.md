@@ -145,7 +145,7 @@ Never present an endless series of individual questions for hundreds of names. T
 
 ---
 
-## 2. WORKFLOW (10 phases — follow in order)
+## 2. WORKFLOW (10 core phases + 2 gates — follow in order)
 
 ```yaml
 phase_1_inventory:
