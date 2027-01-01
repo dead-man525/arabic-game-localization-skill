@@ -54,7 +54,7 @@ P5_byte_copy_untouched: "Lines you did not change are copied byte-for-byte. Re-e
 P6_never_delete: "Archive every version. Rollback must always be possible."
 P7_never_claim_tested: "Never say 'tested in game' unless the user actually tested it."
 P8_machine_translation_is_draft: "Machine output is a draft until a human reviews it."
-P9_glossary_first: "Build and bind the glossary BEFORE translating. New term -> register it in the approved glossary BEFORE first use; only an APPROVED entry may lock a term."
+P9_glossary_first: "Build and bind the glossary BEFORE translating. New term -> register it in the project glossary BEFORE first use; only an APPROVED entry may lock a term."
 ```
 
 ---
@@ -74,13 +74,13 @@ STEP_1_can_it_be_translated:
          CEO   -> رئيس تنفيذي
          queen -> ملكة
   NO (no clear Arabic equivalent exists) -> TRANSLITERATE (write the sound in Arabic letters)
-         AND ADD TO THE BATCH DECISION TABLE (see 1.4) — no silent transliteration, even for titles.
+         AND ADD TO THE APPROVAL TABLE (see 1.4) — no silent transliteration, even for titles.
          duke  -> دوق
          Jarl  -> يارل   (a culture-specific rank with no Arabic counterpart;
                           attested variants يارل/جارل — the project glossary's approved form wins)
 
 STEP_2_translation_gives_weird_or_wrong_meaning:
-  -> TRANSLITERATE instead, BUT ONLY INTO THE BATCH DECISION TABLE (see 1.4).
+  -> TRANSLITERATE instead, BUT ONLY INTO THE APPROVAL TABLE (see 1.4).
      Never silently choose transliteration when a translation exists but feels off.
      Ask in the batch: "This title translates to X, which reads strangely. Transliterate to Y instead?"
 ```
@@ -93,11 +93,11 @@ STEP_1_can_it_be_translated:
          "Black Stone Town" -> بلدة الحجر الأسود
          "Iron Mountain"    -> الجبل الحديدي
   NO (translation has no meaning / is not a real name) -> TRANSLITERATE
-         AND ADD TO THE BATCH DECISION TABLE (see 1.4).
+         AND ADD TO THE APPROVAL TABLE (see 1.4).
          invented fantasy names with no semantic content -> write the sound in Arabic letters.
 
 STEP_2_after_transliterating_place_or_book_names:
-  -> ADD TO THE BATCH DECISION TABLE (see 1.4): adopt the AI's transliteration as-is, or change it?
+  -> ADD TO THE APPROVAL TABLE (see 1.4): adopt the AI's transliteration as-is, or change it?
      Record the final choice in the glossary. Never finalize a transliterated
      proper name without the user's sign-off.
 ```
@@ -110,8 +110,8 @@ STEP_2_after_transliterating_place_or_book_names:
 - When several translations are possible: the FIRST APPROVED translation wins and is locked (see 1.4) — never the first string to appear. Never vary after approval.
 - Internal/code names (e.g. BrowsMaleHumanoid01, AudioTemplateWolf) are NEVER translated — invisible to players.
 - Some games ship deliberate exceptions (a conlang, a song, a developer string). Respect them; do not "fix" them.
-- APPROVAL IS THE TRIGGER FOR LOCK: a term is only locked once the user approves it (in the batch table or by sign-off). No lock, no consistency.
-- NO SILENT TRANSLITERATION: every term written as transliteration (title, rank, place, book, item, faction...) is presented in the batch decision table for one-time approval. A transliterated term is never locked without approval, not even a title.
+- APPROVAL IS THE TRIGGER FOR LOCK: a term is only locked once the user approves it (in the approval table or by sign-off). No lock, no consistency.
+- NO SILENT TRANSLITERATION: every term written as transliteration (title, rank, place, book, item, faction...) is presented in the approval table for one-time approval. A transliterated term is never locked without approval, not even a title.
 ```
 
 ### 1.4 Batch approval — the DEFAULT for many names  ★
@@ -120,7 +120,7 @@ In any game with MANY proper nouns (hundreds or thousands), never ask one name a
 
 ```yaml
 1_collect:  walk every proper noun; assign the rule, the type (translated/transliterated) and the reasoning per entry.
-2_table:    present ONE decision table to the user:
+2_table:    present ONE approval table to the user:
             | # | term (source) | proposed Arabic | type | why | status |
             status starts as "proposed" for every row. A filled example lives in
             references/approval-table-example.md — copy its shape, do not copy its decisions.
