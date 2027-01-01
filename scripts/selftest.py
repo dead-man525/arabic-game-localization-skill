@@ -135,6 +135,52 @@ def main():
     check("glossary_validate catches dup key/bad type/empty approval + missing digits setting",
           ok and all(f in out for f in ("duplicate key", "not in", "approved_in is empty", "digits")))
 
+    # ---------- round-2 regressions (R-01..R-05) ----------
+    o, m = tmp / "bin" / "orig", tmp / "bin" / "mod"
+    o.mkdir(parents=True); m.mkdir(parents=True)
+    (o / "ui.txt").write_text("Start\n", encoding="utf-8")
+    (m / "ui.txt").write_text("ابدأ\n", encoding="utf-8")
+    (o / "tex.png").write_bytes(b"\x89PNG\xff\xff")
+    (m / "tex.png").write_bytes(b"\x89PNG\xff\xff")
+    ok, proc = run([str(HERE / "qa_check.py"), "--original", str(o), "--modified", str(m)], expect=0)
+    check("R-01 byte-identical non-UTF8 asset skipped silently",
+          ok and "tex.png" not in proc.stdout)
+    (m / "tex.png").write_bytes(b"\x89PNG-changed")
+    ok, proc = run([str(HERE / "qa_check.py"), "--original", str(o), "--modified", str(m)], expect=0)
+    check("R-01 changed non-UTF8 asset = one WARN, no per-line garbage",
+          ok and proc.stdout.count("tex.png") == 1 and "not UTF-8 text" in proc.stdout)
+
+    ok, proc = run([str(HERE / "qa_check.py"), "--original", str(tmp / "missing"), "--modified", str(m)], expect=2)
+    check("R-02 missing path exits 2 (usage, not violations)", ok)
+
+    o3, m3 = tmp / "dup_o.csv", tmp / "dup_m.csv"
+    o3.write_text("key,source,arabic\nk1,Open,افتح\nk1,Open,مفتوح\n", encoding="utf-8")
+    m3.write_text("key,source,arabic\nk1,Open,مفتوح\n", encoding="utf-8")
+    ok, proc = run([str(HERE / "qa_check.py"), "--format", "csv", "--original", str(o3), "--modified", str(m3)], expect=1)
+    check("R-03 duplicate CSV key flagged (no silent collapse)", ok and "dup-key" in proc.stdout)
+
+    oj, mj = tmp / "dup_o.json", tmp / "dup_m.json"
+    oj.write_text('{"a": {"k": "1"}, "a": {"k": "2"}}', encoding="utf-8")
+    mj.write_text('{"a": {"k": "2"}}', encoding="utf-8")
+    ok, proc = run([str(HERE / "qa_check.py"), "--format", "json", "--original", str(oj), "--modified", str(mj)], expect=1)
+    check("R-03 duplicate JSON key flagged", ok and "json-parse" in proc.stdout)
+
+    o4, m4 = tmp / "punct" / "orig" / "s.txt", tmp / "punct" / "mod" / "s.txt"
+    o4.parent.mkdir(parents=True); m4.parent.mkdir(parents=True)
+    o4.write_text("The time is 12:30 and costs 10,000 gold\n", encoding="utf-8")
+    m4.write_text("الوقت 12:30 والتكلفة 10,000 من الذهب\n", encoding="utf-8")
+    ok, proc = run([str(HERE / "qa_check.py"), "--original", str(o4.parent), "--modified", str(m4.parent)], expect=0)
+    check("R-04 digit-adjacent separators not flagged", ok and "latin-punct" not in proc.stdout)
+    m4.write_text("الوقت 12:30 والتكلفة 10,000 من الذهب, أيها البطل؟\n", encoding="utf-8")
+    ok, proc = run([str(HERE / "qa_check.py"), "--original", str(o4.parent), "--modified", str(m4.parent)], expect=1)
+    check("R-04 real Latin comma in Arabic sentence still flagged",
+          ok and "latin-punct" in proc.stdout)
+
+    tok2 = tmp / "pre.txt"
+    tok2.write_text("Line ⟦T1⟧ with markers\n", encoding="utf-8")
+    ok, proc = run([str(HERE / "tokenize.py"), "protect", "--in", str(tok2)], expect=2)
+    check("R-05 protect refuses pre-marked text", ok)
+
     failed = [r for r in results if not r[1]]
     print("\nselftest: %d/%d passed" % (len(results) - len(failed), len(results)))
     return 1 if failed else 0
