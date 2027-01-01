@@ -127,9 +127,10 @@ In any game with MANY proper nouns (hundreds or thousands), never ask one name a
             Without the reason on record, a later agent re-proposes the same wrong unification.
 ```
 
-Approval happens ONCE (one table); application may run in declared entry-list batches
-(phase_6). A unification campaign applies COMPLETELY in one guarded pass after approval —
-partial application leaves the corpus in a mixed state (one name in four spellings across
+Approval happens ONCE (one table). Application is ONE logically guarded pass: its END STATE is
+verified by a census (zero old forms left anywhere). Execution MAY be split into declared,
+non-overlapping entry-list batches (phase_6) — splitting the WORK is fine, splitting the END
+STATE is not: partial application leaves the corpus mixed (one name in four spellings across
 files), which is how drift accumulates in the first place.
 
 Never present an endless series of individual questions for hundreds of names. The workflow is: table once, review once, lock once.

@@ -41,7 +41,7 @@ Run every check before every build. Automated checks are cheap — never skip th
 - [ ] Transliterated names with a possible translation were approved in the batch table, or changed per the user
 - [ ] Transliterated place/book names were approved in the batch table BEFORE first use (see SKILL.md 1.4)
 - [ ] Every unified look-alike pair was context-verified as the SAME entity (file | entry | line | neighbors); rejected pairs logged WITH their one-line reason
-- [ ] Unification campaigns applied completely in ONE guarded pass after approval — census of old forms = 0 (no mixed spellings left)
+- [ ] Unification applied as ONE guarded pass (census of old forms = 0 across the whole corpus); execution may be split into declared, non-overlapping batches
 
 ### Length & display
 - [ ] Over-long lines flagged (they break on auto-wrap and invert word order)
