@@ -42,7 +42,9 @@ P1_source_of_truth: "MEANING, NUMBERS, DATES: the ORIGINAL source-language file 
 P2_placeholders: "Tags and variables are copied VERBATIM, same count. Never translate, rename, or drop them."
 P3_no_fragment_assembly: "Never build sentences from fragments in code. One full sentence with named variables."
 P4_no_key_translation: "Never translate keys, IDs, file names, or internal identifiers."
-P5_byte_copy_untouched: "Lines you did not change are copied byte-for-byte. Re-encoding can corrupt glyph rendering."
+P5_byte_copy_untouched: "Lines you did not change are copied byte-for-byte. Re-encoding can corrupt glyph rendering.
+    BYTE RULES: never change a file's encoding or newline style (CRLF/LF); never introduce a BOM;
+    patch the original file IN PLACE — never regenerate it from a working export (see phase_2)."
 P6_never_delete: "Archive every version. Rollback must always be possible."
 P7_never_claim_tested: "Never say 'tested in game' unless the user actually tested it."
 P8_machine_translation_is_draft: "Machine output is a draft until a human reviews it."

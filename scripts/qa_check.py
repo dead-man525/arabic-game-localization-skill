@@ -221,6 +221,23 @@ PER_ENTRY_CHECKS = [
 ]
 
 
+# ---------------------------------------------------------------- file-level byte rules
+
+def check_file_bytes(orig_map, mod_map, rep):
+    """P5 byte rules per file: encoding valid, BOM state unchanged, CRLF/LF pattern unchanged."""
+    for rel in sorted(set(orig_map) & set(mod_map)):
+        ob, mb = orig_map[rel], mod_map[rel]
+        bom_o, bom_m = ob.startswith(b"\xef\xbb\xbf"), mb.startswith(b"\xef\xbb\xbf")
+        if bom_o != bom_m:
+            rep.error(rel, "-", "byte-rules",
+                      "BOM state changed: original %s, modified %s" % (bom_o, bom_m))
+        crlf_o = ob.count(b"\r\n"); lf_o = ob.count(b"\n") - crlf_o
+        crlf_m = mb.count(b"\r\n"); lf_m = mb.count(b"\n") - crlf_m
+        if (crlf_o, lf_o) != (crlf_m, lf_m) and (lf_o or crlf_o):
+            rep.error(rel, "-", "byte-rules",
+                      "newline pattern changed: CRLF %d->%d, LF %d->%d" % (crlf_o, crlf_m, lf_o, lf_m))
+
+
 # ---------------------------------------------------------------- global checks
 
 def check_duplicate_source(entries, rep, limit=20):
@@ -322,6 +339,8 @@ def main(argv=None):
         for check in PER_ENTRY_CHECKS:
             check(e, cfg, rep)
 
+    if args.format == "line":
+        check_file_bytes(orig_map, mod_map, rep)
     check_duplicate_source(entries, rep)
     check_unused_warnings(entries, rep)
 
