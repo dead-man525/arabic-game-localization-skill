@@ -238,7 +238,10 @@ phase_9_build_and_package:
     share privately.
 
 phase_10_archive_and_track:
-  - Archive every version. Update the master report with each package. Keep a remaining-work inventory.
+  - Archive every version under loc/archives/<YYYY-MM-DD>-<short-sha>/ : the language files as built
+    + the package + a manifest (entry_count, sha256, changed files, notes). Rollback = restore the
+    previous archive verbatim. NEVER delete an archive.
+  - Update the master report with each package. Keep a remaining-work inventory.
 ```
 
 ---
