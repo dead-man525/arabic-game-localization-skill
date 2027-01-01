@@ -449,6 +449,10 @@ def main(argv=None):
             usage_error("--digits auto requires --glossary")
         cfg.digits = load_glossary_policy(args.glossary, rep)
 
+    if pathlib.Path(args.original).is_dir() != pathlib.Path(args.modified).is_dir():
+        usage_error("--original and --modified must be BOTH files or BOTH directories "
+                    "(got a %s and a %s)" % ("directory" if pathlib.Path(args.original).is_dir() else "file",
+                                             "directory" if pathlib.Path(args.modified).is_dir() else "file"))
     orig_map, mod_map = load_bytes_map(args.original), load_bytes_map(args.modified)
     if args.format == "csv":
         entries = list(iter_csv_entries(args.original, args.modified,

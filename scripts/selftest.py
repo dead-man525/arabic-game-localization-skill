@@ -207,6 +207,12 @@ def main():
     check("D-02 glossary rows with empty key/source are errors",
           ok and "empty key" in proc.stdout and "empty source" in proc.stdout)
 
+    o5, m5 = tmp / "mixorig", tmp / "mixmod.txt"
+    o5.mkdir(); (o5 / "a.txt").write_text("Hi\n", encoding="utf-8")
+    m5.write_text("مرحبًا\n", encoding="utf-8")
+    ok, proc = run([str(HERE / "qa_check.py"), "--original", str(o5), "--modified", str(m5)], expect=2)
+    check("D-03 mixed dir/file inputs = usage error (exit 2)", ok)
+
     failed = [r for r in results if not r[1]]
     print("\nselftest: %d/%d passed" % (len(results) - len(failed), len(results)))
     return 1 if failed else 0
