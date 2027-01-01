@@ -123,8 +123,9 @@ In any game with MANY proper nouns (hundreds or thousands), never ask one name a
 3_approve_once: the user marks rows Approve / Change / Skip — most rows are accepted as-is; only exceptions need per-row editing.
 4_lock:     on approval, write the rows into the glossary (source -> Arabic) and lock them. Until approval, they are NOT locked.
 5_exceptions: reserve single, per-name questions ONLY for a genuinely ambiguous case that cannot be resolved from the batch — one specific name, never the routine.
-6_rejected_log: every row marked Skip/Change MUST carry a one-line reason, persisted with the
-            table. Rejected look-alike pairs are usually TWO DIFFERENT ENTITIES, not drift
+6_rejected_log: every row marked Skip/Change MUST carry a one-line reason, persisted in
+            loc/rejections.csv (shape: references/rejections-log-template.csv). Rejected look-alike
+            pairs are usually TWO DIFFERENT ENTITIES, not drift
             (attested cases: Secunda the moon ≠ a verb typo; the "Retching Netch" tavern ≠
             the Reach region; Thorald / Thorbald / Thorbad = three distinct characters).
             Without the reason on record, a later agent re-proposes the same wrong unification.
