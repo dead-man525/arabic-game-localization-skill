@@ -181,6 +181,20 @@ def main():
     ok, proc = run([str(HERE / "tokenize.py"), "protect", "--in", str(tok2)], expect=2)
     check("R-05 protect refuses pre-marked text", ok)
 
+    # ---------- round-3: token-contract regressions (D-01) ----------
+    f3 = work / "d01.txt"
+    f3.write_text("Have {{count}} and ${score} and [[wiki]] plus <b>B</b>\n", encoding="utf-8")
+    ok, _ = run([str(HERE / "tokenize.py"), "protect", "--in", str(f3)], expect=0)
+    prot3 = f3.with_name("d01.txt.protected").read_text(encoding="utf-8")
+    check("D-01 double-delimiter formats fully tokenized (no leaked {} $ [])",
+          ok and not any(ch in prot3 for ch in "{}[]$"))
+    d01map = json.loads(f3.with_name("d01.txt.tokens.json").read_text(encoding="utf-8"))
+    ok1 = set(d01map["tokens"].values()) == {"{{count}}", "${score}", "[[wiki]]", "<b>", "</b>"}
+    ok, _ = run([str(HERE / "tokenize.py"), "restore", "--in", str(f3.with_name("d01.txt.protected")),
+                 "--map", str(f3.with_name("d01.txt.tokens.json"))], expect=0)
+    check("D-01 restore round-trips double-delimiter tokens",
+          ok and ok1 and f3.read_text(encoding="utf-8") == "Have {{count}} and ${score} and [[wiki]] plus <b>B</b>\n")
+
     failed = [r for r in results if not r[1]]
     print("\nselftest: %d/%d passed" % (len(results) - len(failed), len(results)))
     return 1 if failed else 0

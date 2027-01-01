@@ -13,11 +13,17 @@ import re
 # are not captured as separate tokens.
 _ICU = r"\{\s*\w+\s*,\s*(?:plural|select)\s*,(?:[^{}]|\{[^{}]*\})*\}"
 
+# Order matters: the alternation scans left-to-right, so a DOUBLE-delimiter format
+# must be listed BEFORE its single-delimiter cousin — otherwise only the inner unit
+# is tokenized and the outer braces/brackets LEAK to the translator as live markup.
 TOKEN_PATTERNS = [
-    re.compile(_ICU),                                       # {count, plural, one {..} other {..}}
+    re.compile(_ICU),                                       # {count, plural, one {..} other {..}} — first: inner braces belong to it
     re.compile(r"<[^<>\n]{1,100}>"),                        # <b>, </b>, <color=#f00>, <sprite name="x">
+    re.compile(r"\{\{[^{}\n]{0,120}\}\}"),                  # i18next {{count}} — before the single-brace pattern
+    re.compile(r"\$\{[^{}\n]{0,120}\}"),                    # ${score} (JS/Gradle) — before $VAR
+    re.compile(r"\[\[[^\[\]\n]{0,120}\]\]"),                # [[wiki_link]] — before the single-bracket pattern
     re.compile(r"\[[^\[\]\n]{1,100}\]"),                    # [b], [/b], [color=red], [img;path]
-    re.compile(r"\{[^{}\n]{0,120}\}"),                      # {0}, {name}, {{count}}
+    re.compile(r"\{[^{}\n]{0,120}\}"),                      # {0}, {name}
     re.compile(r"%(?:\d+\$)?[-#0 +]*\d*(?:\.\d+)?[a-zA-Z@%]"),  # %s %d %.2f %1$s %@ %%
     re.compile(r"%[A-Za-z_][A-Za-z0-9_]*%"),                # %PLAYER_NAME%
     re.compile(r"\$[A-Za-z_][A-Za-z0-9_]*"),                # $VAR, $score
