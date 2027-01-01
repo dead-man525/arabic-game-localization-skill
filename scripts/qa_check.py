@@ -267,7 +267,9 @@ def check_bidi(e, cfg, rep):
 
 
 ARABIC_CHAR_RE = re.compile(r"[\u0600-\u06FF]")
-LATIN_PUNCT_RE = re.compile(r"[,?;]")
+# Latin , ? ; inside Arabic sentences is flagged — EXCEPT digit-adjacent separators
+# (12:30, 10,000, 1,5) which are legitimate values, not broken punctuation.
+LATIN_PUNCT_RE = re.compile(r"(?<!\d)[,?;](?!\d)")
 SPACE_BEFORE_PUNCT_RE = re.compile(r"\s+[،؛؟.!,:]")
 DOUBLE_SPACE_RE = re.compile(r"(?<=\S)  (?=\S)")
 
