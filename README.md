@@ -75,7 +75,15 @@
 npx skills add dead-man525/arabic-game-localization-skill@game-arabic-localization
 ```
 
-أو انسخ مجلد المستودع إلى مجلد مهارات الوكيل لديك يدويًا (طريقة مثبَّتة تعمل بلا npx)،
+**التثبيت اليدوي** (يعمل بلا npx): انسخ ملفات المهارة (`SKILL.md` + `references/` + `scripts/`)
+إلى مجلد اسمه `game-arabic-localization` — **اسم المجلد يجب أن يطابق حقل `name` في frontmatter**:
+
+| الوكيل | المسار |
+|---|---|
+| Claude Code — على الجهاز | `~/.claude/skills/game-arabic-localization/` |
+| Claude Code — داخل مشروع | `<repo>/.claude/skills/game-arabic-localization/` |
+| وكلاء آخرون | مجلد مهارات الوكيل لديك بالاسم نفسه `game-arabic-localization/` |
+
 أو اقرأ مباشرة: `SKILL.md` · `references/qa-checklist.md` · `references/glossary-template.csv`
 
 ## الترخيص

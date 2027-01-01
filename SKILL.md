@@ -1,6 +1,8 @@
 ---
 name: game-arabic-localization
 description: General skill for localizing ANY game's text into Arabic — UI, dialogue, books, item/place/title names. Use for: extracting game strings, building a binding glossary, batch-approving proper-noun decisions (transliterations never proceed silently), translating with context, protecting placeholders/tags, unifying terms across thousands of entries, running automated QA, handling RTL/gender/plurals, and packaging a testable build. NOT specific to any single game. Arabic triggers (use when the user asks in Arabic): تعريب الألعاب، تعريب لعبة، ترجمة نصوص لعبة إلى العربية، مسرد مصطلحات، حماية الوسوم، فحص جودة التعريب، تعريب Skyrim والمودات، أسماء الأماكن والمناصب.
+license: MIT
+compatibility: Works with any agent that reads/writes plain-text game files. scripts/ need Python 3.8+ (stdlib only). phase_1_5 needs the game engine itself for the readiness check.
 ---
 
 # Game Text Localization into Arabic — GENERAL SKILL
