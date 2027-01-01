@@ -305,28 +305,10 @@ cultural_sensitivity:
 
 ## 5. DOCUMENTED LESSONS (transferable — from real projects)
 
-```yaml
-- "Long lines break on auto-wrap and invert word order -> shorter sentences + QA warning over the MEASURED line limit."
-- "Missing glyphs in the font render as □ boxes -> check glyph coverage against the font at every build."
-- "Alias/variable tags confuse quest text -> special handling with clear surrounding phrasing."
-- "A term-unification campaign AFTER accumulation (>400 edits) is painful -> unify early."
-- "A full Arabic project died from sheer workload -> fixed batch size + translation memory for sustainability."
-- "Concatenated numbers are not missing data -> decode before claiming loss."
-- "MEANING, NUMBERS, DATES: the source file is the reference. RENDERING and TAG POSITIONS: the stored bytes as the engine reads them — never audit tags/numbers through a display-decoder's output."
-- "Untouched lines are copied byte-for-byte — re-encoding alters glyph rendering."
-- "Human literary review is the real bottleneck — no tool replaces it."
-- "Never claim in-game testing that did not happen."
-- "Community localization thrives on player bug reports in a fixed format: id | source | suggestion."
-- "Embedding glyphs in the game's own font file avoids conflicts with font mods; too many font libraries cause crashes — cap at 3."
-- "Unify creature/item names with morphological rules, not per-name improvisation."
-- "Edit-distance-1 name pairs in a large corpus are ~99% inflection noise, and dozens are FALSE
-  FRIENDS — two different entities one letter apart. Context-check EVERY pair
-  (file | entry | line | neighbors) before any unification batch; log rejections with reasons."
-- "A legacy corpus translated before the glossary existed gets a unification campaign: census every
-  form -> context-verify pairs -> ONE approval table -> a single guarded application pass (the
-  re-encoder must reproduce untouched bytes exactly) -> gates proving nothing outside the declared
-  entries changed."
-```
+`references/lessons.md` is the SINGLE copy of the documented lessons — read it when:
+planning batch sizes, planning a term-unification campaign, diagnosing drift or false-friend
+name pairs, or troubleshooting length/wrap/glyph failures. Do not rely on memory of it and
+do not keep a second inline copy (two copies drift).
 
 ---
 
@@ -357,14 +339,5 @@ unapproved placeholder, never a lockable decision. Never maintain a second inlin
 
 ## 8. SOURCES
 
-```yaml
-- "Claude-Code-Game-Studios 'localize' skill (GitHub) — mode structure: scan/extract/validate/qa"
-- "game-arabizer (GitHub: 6afe) — Arabic game pipeline: placeholder protection, 70+ term glossary, QA flags, 45 dialects"
-- "arabic-pseudo-loc (GitHub: huroofloc) — Arabic pseudo-localization, six plural forms, shaping"
-- "Industry guides: generalistprogrammer.com, observer.games, dev.to (klprism, gtelocalize), gamedevblocks.com, etranslationservices.com"
-- "Godot official docs: internationalizing_games"
-- "Real project experience: a full Skyrim Arabic localization (92,724 entries) + lessons from 10 community localization projects (Chinese, Japanese, Arabic)"
-```
-
----
-# END. Apply the RULES, not the examples. When proper-noun treatment is ambiguous at scale, collect into the BATCH DECISION TABLE (see 1.4). Reserve a per-name question for ONE genuinely ambiguous case only. Use references/glossary-template.csv before building the glossary and references/qa-checklist.md before every build.
+See `README.md` (section "المصادر") — the single copy lives there; this section deliberately
+does not duplicate it (two copies drift).
