@@ -128,6 +128,9 @@ def main(argv=None):
     for s in SETTINGS_REQUIRED:
         if s not in settings:
             problems.append(("ERROR", "missing required _project_meta setting: %s" % s))
+    digits_val = settings.get("digits", "").strip().lower()
+    if digits_val in ("arabic-indic", "eastern", "eastern-arabic-indic") and "digit-separators" not in settings:
+        problems.append(("ERROR", "Eastern digits chosen but 'digit-separators' _project_meta setting is missing (SKILL.md §3 digits_and_dates)"))
     want = [s.strip() for s in args.settings.split(",") if s.strip()]
     for s in want:
         if s not in settings:

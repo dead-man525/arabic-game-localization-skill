@@ -10,8 +10,8 @@ execute them, exit code must be 0 · `[MANUAL]` = human / LQA judgment · `[GATE
 discipline, verified by inspection of the workflow artifacts.
 
 ## Project-start gate (one-time, before any translation work)
-- [ ] [MANUAL] Engine readiness verified with pseudo-Arabic (SKILL.md phase_1_5): shaping, RTL, glyphs, no truncation, tags and plurals survive
-- [ ] [MANUAL] Arabic font chosen: embedding license OK, glyph coverage verified, line height raised for Arabic (SKILL.md phase_1_5)
+- [ ] [MANUAL] Engine readiness verified with pseudo-Arabic (SKILL.md phase_1_5_engine_readiness): shaping, RTL, glyphs, no truncation, tags and plurals survive
+- [ ] [MANUAL] Arabic font chosen: embedding license OK, glyph coverage verified, line height raised for Arabic (SKILL.md phase_1_5_engine_readiness)
 
 ## Automated checks (zero violations required)
 
@@ -67,7 +67,7 @@ discipline, verified by inspection of the workflow artifacts.
 - [ ] Every note logged as: file | entry id | source | suggestion
 
 ## Delivery check — all [GATE]
-- [ ] Dry-run sample (50-100 entries) reviewed and signed off before the full build — REQUIRED on the first project and after any major change to tools or templates; recommended otherwise (see SKILL.md phase_8_5)
+- [ ] Dry-run sample (50-100 entries) reviewed and signed off before the full build — REQUIRED on the first project and after any major change to tools or templates; recommended otherwise (see SKILL.md phase_8_5_dry_run)
 - [ ] Glossary updated; every new term registered before use
 - [ ] Translation memory (loc/tm.csv) updated from approved batches
 - [ ] Package: full Data + install/readme + reports + SHA256 recorded

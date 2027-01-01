@@ -33,7 +33,7 @@ apply the RULE, not the example.
 - AUTOMATED   : EXECUTE scripts/qa_check.py (original vs modified), scripts/glossary_validate.py (on the
   glossary) and scripts/tokenize.py (protect before translation, restore after). Run them — never
   re-implement them per project; scripts/selftest.py must pass after any change to scripts/.
-- NEVER  : rely on memory of these two files. They are the source of truth.
+- NEVER  : rely on memory of these references. They are the source of truth.
 ```
 
 ---
@@ -180,7 +180,8 @@ phase_3_glossary:
   - Mark explicitly with the glossary type enum: translated / transliterated / never-translate
     (internal ids and deliberate engine exceptions — §1.3) / exception.
   - Record the project-level settings in the glossary as _project_meta rows, one per setting
-    (digits=0-9|arabic-indic, wrap policy, name-style exceptions, gender policy, punctuation policy).
+    (digits=0-9|arabic-indic, wrap policy, name-style exceptions, gender policy, punctuation policy,
+    diacritics policy — and digit-separators when Eastern digits are chosen).
 
 phase_4_placeholder_protection:   # BEFORE translation — never after
   - Replace every tag/variable with an inert token before translation; restore after —
@@ -244,6 +245,22 @@ phase_10_archive_and_track:
   - Update the master report with each package. Keep a remaining-work inventory.
 ```
 
+### 2.1 Project workspace layout — create at project start
+
+All workflow artifacts live in ONE place next to the game files, so nothing is lost between sessions:
+
+```text
+loc/
+  glossary.csv          # the project glossary (shape: references/glossary-template.csv)
+  tm.csv                # translation memory (see phase_8)
+  approvals/            # one approval table per batch (shape: references/approval-table-example.md)
+  rejections.csv        # rejected proposals WITH reasons (see §1.4)
+  reports/              # qa_check.py reports, LQA reports, master report
+  archives/             # every version, never deleted (see phase_10)
+```
+
+Never scatter these in temp folders or chat history — an artifact that is not in `loc/` does not exist.
+
 ---
 
 ## 3. ARABIC-SPECIFIC RULES (apply to ANY game)
@@ -289,8 +306,8 @@ plurals:
 digits_and_dates:
   - DEFAULT POLICY: Western digits (0-9) — the standard in games. Use 0-9 everywhere by default.
   - EXCEPTION: Eastern Arabic-Indic digits are allowed ONLY when the user explicitly chooses them
-    for a market/project. One system, chosen once at glossary time and RECORDED as a project-level
-    setting row in the project row of the glossary. The QA check enforces THAT recorded system.
+    for a market/project. One system, chosen once at glossary time and RECORDED as a _project_meta
+    row in the glossary. The QA check enforces THAT recorded system.
   - Concatenated numbers are NOT missing numbers — decode and read the full line before claiming loss.
   - Mirrored/split dates: the SOURCE file is the reference, never the stored form.
   - Unify date format across all text.
@@ -359,7 +376,8 @@ Use `references/glossary-template.csv` — the SINGLE source of truth for the gl
 `status` ∈ pending | approved | rejected | illustrative). Its rows are ILLUSTRATIVE EXAMPLES, never
 binding decisions — start the project glossary with the `_project_meta` rows (project-level settings,
 ONE ROW PER SETTING: setting name in `source`, value in `arabic` — digits system, wrap policy,
-name-style exceptions, gender policy, punctuation policy), then REPLACE every example row with
+name-style exceptions, gender policy, punctuation policy, diacritics policy, digit-separators),
+then REPLACE every example row with
 THIS PROJECT'S actual terms before approval. Every example row says `template-example` in approved_in — an
 unapproved placeholder, never a lockable decision. Never maintain a second inline copy here (two copies drift).
 

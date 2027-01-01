@@ -243,6 +243,35 @@ def main():
                     "--map", str(isrc.with_name("s.txt.tokens.json"))], expect=3)
     check("D-07 integration: dropped tokens caught at restore", ok and "MISSING" in proc.stderr)
 
+    # ---------- final byte-by-byte audit (F-08): digit-separators required with Eastern digits ----------
+    ge1 = tmp / "east_nosep.csv"
+    ge1.write_text(
+        "key,source,arabic,type,approved_in,note\n"
+        "_project_meta,digits,arabic-indic,project-setting,user,\n"
+        "k1,King,ملك,translated,batch-1,\n",
+        encoding="utf-8")
+    ok, proc = run([str(HERE / "glossary_validate.py"), "--glossary", str(ge1)], expect=1)
+    check("F-08 Eastern digits without digit-separators = error",
+          ok and "digit-separators" in proc.stdout)
+    ge2 = tmp / "east_sep.csv"
+    ge2.write_text(
+        "key,source,arabic,type,approved_in,note\n"
+        "_project_meta,digits,arabic-indic,project-setting,user,\n"
+        "_project_meta,digit-separators,٫ ٬,project-setting,user,\n"
+        "k1,King,ملك,translated,batch-1,\n",
+        encoding="utf-8")
+    ok, proc = run([str(HERE / "glossary_validate.py"), "--glossary", str(ge2)], expect=0)
+    check("F-08 Eastern digits WITH digit-separators passes", ok)
+    gw = tmp / "west.csv"
+    gw.write_text(
+        "key,source,arabic,type,approved_in,note\n"
+        "_project_meta,digits,0-9,project-setting,user,\n"
+        "k1,King,ملك,translated,batch-1,\n",
+        encoding="utf-8")
+    ok, proc = run([str(HERE / "glossary_validate.py"), "--glossary", str(gw)], expect=0)
+    check("F-08 Western digits never demands digit-separators",
+          ok and "digit-separators" not in proc.stdout)
+
     failed = [r for r in results if not r[1]]
     print("\nselftest: %d/%d passed" % (len(results) - len(failed), len(results)))
     return 1 if failed else 0
