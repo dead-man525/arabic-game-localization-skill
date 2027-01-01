@@ -90,12 +90,17 @@ def iter_line_entries(orig_map, mod_map, rep):
             rep.error(rel, "-", "coverage", "file missing in MODIFIED — data loss?")
             continue
         ob, mb = orig_map[rel], mod_map[rel]
+        if ob == mb:
+            continue  # byte-identical (untouched asset/text) — nothing to check
         otext, oerr = decode_bytes(ob)
         mtext, merr = decode_bytes(mb)
-        if oerr:
-            rep.warn(rel, "-", "encoding", "ORIGINAL %s — comparing via lossy decode" % oerr)
-        if merr:
-            rep.error(rel, "-", "encoding", "MODIFIED %s" % merr)
+        if oerr or merr:
+            # changed but not UTF-8 text (texture/audio/binary): line checks are meaningless —
+            # one WARN for manual review instead of per-line garbage errors
+            rep.warn(rel, "-", "encoding",
+                     "changed file is not UTF-8 text (orig err: %s | mod err: %s) — manual review, line checks skipped"
+                     % (oerr or "-", merr or "-"))
+            continue
         olines = otext.split("\n")
         mlines = mtext.split("\n")
         if len(olines) != len(mlines):
