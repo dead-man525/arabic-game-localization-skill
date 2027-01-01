@@ -213,6 +213,12 @@ def main():
     ok, proc = run([str(HERE / "qa_check.py"), "--original", str(o5), "--modified", str(m5)], expect=2)
     check("D-03 mixed dir/file inputs = usage error (exit 2)", ok)
 
+    o6, m6 = tmp / "ws_o.csv", tmp / "ws_m.csv"
+    o6.write_text("key,source,arabic\nk1,Open,افتح\nk2,Open,افتح\n", encoding="utf-8")
+    m6.write_text("key,source,arabic\nk1,Open,افتح\nk2,Open,افتح \n", encoding="utf-8")
+    ok, proc = run([str(HERE / "qa_check.py"), "--format", "csv", "--original", str(o6), "--modified", str(m6)], expect=0)
+    check("D-04 trailing-space-only target difference is not context-split", ok and "context-split" not in proc.stdout)
+
     failed = [r for r in results if not r[1]]
     print("\nselftest: %d/%d passed" % (len(results) - len(failed), len(results)))
     return 1 if failed else 0

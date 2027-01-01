@@ -364,7 +364,9 @@ def check_duplicate_source(entries, rep, limit=20):
     seen = {}
     for e in entries:
         if e.src.strip():
-            seen.setdefault(e.src, set()).add(e.tgt)
+            # group by STRIPPED target: a trailing-space difference is not a real
+            # context-split (it is caught separately by the whitespace checks)
+            seen.setdefault(e.src, set()).add(e.tgt.strip())
     multi = [(s, ts) for s, ts in seen.items() if len({t for t in ts if t.strip()}) > 1]
     for s, ts in multi[:limit]:
         rep.warn("-", "-", "context-split",
