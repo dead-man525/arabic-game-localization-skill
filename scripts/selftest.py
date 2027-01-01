@@ -102,6 +102,12 @@ def main():
     ok, proc = run([str(HERE / "tokenize.py"), "restore", "--in", str(prot), "--map", str(mapf)], expect=3)
     check("tokenize catches dropped token", ok and "MISSING" in proc.stderr)
 
+    # ---------- glossary_validate: the SHIPPED template must pass (warnings only) ----------
+    ok, proc = run([str(HERE / "glossary_validate.py"),
+                    "--glossary", str(HERE.parent / "references" / "glossary-template.csv")], expect=0)
+    check("glossary_validate: shipped template has no errors (warnings allowed)",
+          ok and proc.returncode == 0)
+
     # ---------- glossary_validate: a well-formed glossary passes (warnings only) ----------
     good = tmp / "good.csv"
     good.write_text(

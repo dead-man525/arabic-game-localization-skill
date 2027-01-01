@@ -23,4 +23,4 @@ black_stone_town,Black Stone Town,بلدة الحجر الأسود,translated,te
 iron_mountain,Iron Mountain,الجبل الحديدي,translated,template-example,place — translatable — so translate
 darkmoor,Darkmoor,داركمور,transliterated,template-example,place — invented name with no translatable meaning; Arabic spelling fixed by batch approval
 brows_male_humanoid_01,BrowsMaleHumanoid01,,never-translate,template-example,internal asset/mesh id — invisible to players; NEVER translated (SKILL.md §1.3)
-<name>,<source>,<arabic>,<translated|transliterated|never-translate|exception|project-setting>,<batch-id or user sign-off>,<note — WHY this type was chosen>
+<name>,<source>,<arabic>,<translated|transliterated|never-translate|exception|project-setting>,template-example,<note — WHY this type was chosen>
