@@ -1,0 +1,59 @@
+# Localization QA Checklist (general — any game)
+
+Run every check before every build. Automated checks are cheap — never skip them.
+
+## Automated checks (zero violations required)
+
+### Tag & variable integrity
+- [ ] Count of `<>[]{}%` chars identical in source and target, per entry
+- [ ] Every variable (`%s` `{0}` `{name}` `$VAR`) appears the SAME COUNT in target
+- [ ] Open/close tags balanced (`<b>...</b>`) — compared against errors already in source
+- [ ] No tag renamed or translated
+
+### Batch integrity
+- [ ] No change outside the declared batch list
+- [ ] No change to tag characters
+- [ ] Untouched lines copied byte-for-byte (no re-encoding)
+
+### Content integrity
+- [ ] The project-level settings are recorded in the glossary (digits system, wrap policy, name-style exceptions) BEFORE first translation — see `_project_meta` row in glossary-template.csv
+- [ ] Every number in source present in target — no invented numbers
+- [ ] Concatenated numbers decoded and read fully before claiming any loss
+- [ ] Zero leftover old term forms
+- [ ] Zero violations of the recorded digit system (default: 0-9; Eastern digits only if explicitly chosen in the glossary as a project-level setting)
+- [ ] Zero spaces before punctuation
+- [ ] Zero double spaces
+- [ ] Same source string never translated two different ways
+- [ ] Every remaining Latin entry justified (internal name / deliberate exception)
+
+### Proper-noun decisions (Section 1 of SKILL.md)
+- [ ] Every title/rank/place/book name has a recorded decision (translated vs transliterated)
+- [ ] Ambiguous proper nouns were presented in ONE batch decision table (see SKILL.md 1.4) and approved once — not asked one by one
+- [ ] Transliterated names with a possible translation were approved in the batch table, or changed per the user
+- [ ] Transliterated place/book names were approved in the batch table BEFORE first use (see SKILL.md 1.4)
+- [ ] Every unified look-alike pair was context-verified as the SAME entity (file | entry | line | neighbors); rejected pairs logged WITH their one-line reason
+- [ ] Unification campaigns applied completely in ONE guarded pass after approval — census of old forms = 0 (no mixed spellings left)
+
+### Length & display
+- [ ] Over-long lines flagged (they break on auto-wrap and invert word order)
+- [ ] No auto-wrap applied to any line containing a tag
+- [ ] No auto-wrap at an assumed width — display width measured, not guessed
+- [ ] Font glyph coverage verified (no □ boxes)
+
+## Human checks (LQA)
+- [ ] >=10% sample reviewed IN GAME, not in a spreadsheet
+- [ ] Accuracy: meaning matches the source
+- [ ] Consistency: terms match the glossary
+- [ ] Tone: character voice preserved
+- [ ] Cultural fit: sensitive content reviewed
+- [ ] Display: text shown fully, no truncation, in all contexts
+- [ ] Every note logged as: file | entry id | source | suggestion
+
+## Delivery check
+- [ ] Dry-run sample (50-100 entries) reviewed and signed off before the full build on the first project (see SKILL.md phase_8_5)
+- [ ] Glossary updated; every new term registered before use
+- [ ] Package: full Data + install/readme + reports + SHA1 recorded
+- [ ] Previous version archived (never delete data)
+- [ ] Master report updated
+- [ ] Package archive delivered — and a direct link delivered ONLY on explicit user request (full game text is copyrighted; public redistribution needs consent)
+- [ ] In-game testing NOT claimed unless it actually happened
