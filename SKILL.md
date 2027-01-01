@@ -231,7 +231,7 @@ phase_8_5_dry_run:   # recommended on the FIRST project / major change — befor
 phase_9_build_and_package:
   - Build from the approved base, never from a hand-edited copy.
   - One package: full Data folder + install/readme (install + rollback steps) + review reports.
-  - Record size + SHA1 + entry count. Deliver the package as an archive.
+  - Record size + SHA256 + entry count. Deliver the package as an archive.
   - Upload (and deliver any direct link) ONLY on the user's explicit request.
     Never upload silently: full game text is copyrighted — public redistribution needs
     the user's explicit consent; otherwise deliver the archive locally for the user to

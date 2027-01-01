@@ -67,7 +67,7 @@ discipline, verified by inspection of the workflow artifacts.
 - [ ] Dry-run sample (50-100 entries) reviewed and signed off before the full build — REQUIRED on the first project and after any major change to tools or templates; recommended otherwise (see SKILL.md phase_8_5)
 - [ ] Glossary updated; every new term registered before use
 - [ ] Translation memory (loc/tm.csv) updated from approved batches
-- [ ] Package: full Data + install/readme + reports + SHA1 recorded
+- [ ] Package: full Data + install/readme + reports + SHA256 recorded
 - [ ] Previous version archived (never delete data)
 - [ ] Master report updated
 - [ ] Package archive delivered — and a direct link delivered ONLY on explicit user request (full game text is copyrighted; public redistribution needs consent)
