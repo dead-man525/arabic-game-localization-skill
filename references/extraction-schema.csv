@@ -1,0 +1,4 @@
+key,source_text,context_where,context_speaker,length_limit,variables_meaning,notes
+EXAMPLE_btn_start,Start,Main-menu button (top-left),UI label — no speaker,measure the real width for THIS menu,none,illustrative shape row — replace with real entries before use
+EXAMPLE_quest_reward,You received {gold} gold from {npc_name}.,Quest-complete toast (top center),Quest-giver NPC,one line — measured toast limit,{gold}: integer reward; {npc_name}: NPC display name,illustrative shape row — replace with real entries before use
+EXAMPLE_book_line,"The stone remembers what the river forgets.",Page 12 of in-game book "Black Stone Town",book narrator,book line — ~42 chars measured per project,none,illustrative shape row — replace with real entries before use

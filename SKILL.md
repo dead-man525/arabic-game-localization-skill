@@ -118,7 +118,8 @@ In any game with MANY proper nouns (hundreds or thousands), never ask one name a
 1_collect:  walk every proper noun; assign the rule, the type (translated/transliterated) and the reasoning per entry.
 2_table:    present ONE decision table to the user:
             | # | term (source) | proposed Arabic | type | why | status |
-            status starts as "proposed" for every row.
+            status starts as "proposed" for every row. A filled example lives in
+            references/approval-table-example.md — copy its shape, do not copy its decisions.
 3_approve_once: the user marks rows Approve / Change / Skip — most rows are accepted as-is; only exceptions need per-row editing.
 4_lock:     on approval, write the rows into the glossary (source -> Arabic) and lock them. Until approval, they are NOT locked.
 5_exceptions: reserve single, per-name questions ONLY for a genuinely ambiguous case that cannot be resolved from the batch — one specific name, never the routine.
@@ -159,6 +160,7 @@ phase_1_5_engine_readiness:   # GATE — before ANY glossary work or translation
 
 phase_2_extract:
   - Export all strings to a reviewable format (CSV/JSON) with: key, source text, CONTEXT (where shown, who speaks), length limit, meaning of each variable.
+    Schema shape: references/extraction-schema.csv — copy it, fill with real entries.
   - The export is a WORKING COPY for translation and review only. The original game file is the
     source of truth: apply final changes by patching the original IN PLACE — never regenerate it
     from the export (a re-serializer changes escaping, key order and untouched bytes).
