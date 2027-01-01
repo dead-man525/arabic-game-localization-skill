@@ -148,17 +148,18 @@ phase_3_glossary:
   - Mark explicitly: always-translate / transliterate / never-translate.
   - Record the project-level settings in the project row of the glossary (digits=N-N, wrap policy, name-style exceptions).
 
-phase_4_translate:
-  - Contextual, never literal. Polysemous words translate by MEANING, not dictionary default.
-  - Idioms are localized, not translated word-for-word.
-  - Text must read as if written in Arabic originally — no translation smell.
-  - Preserve each character's voice through vocabulary, not dialect.
-
-phase_5_placeholder_protection:
+phase_4_placeholder_protection:   # BEFORE translation — never after
   - Replace every tag/variable with an inert token before translation; restore after.
   - Every token in source MUST appear the SAME COUNT in target. Missing/extra = hard error.
   - Reordering a token's position is allowed (Arabic may invert sentence order). Renaming is forbidden.
   - Check open/close tag balance (<b>...</b>). Compare against errors already in the source so you don't flag inherited ones.
+
+phase_5_translate:   # runs on PROTECTED text only — never on raw strings with live tags
+  - Translate the token-protected strings produced in phase_4.
+  - Contextual, never literal. Polysemous words translate by MEANING, not dictionary default.
+  - Idioms are localized, not translated word-for-word.
+  - Text must read as if written in Arabic originally — no translation smell.
+  - Preserve each character's voice through vocabulary, not dialect.
 
 phase_6_batch_unification:
   - After initial translation, unify mechanically in small auditable batches:
