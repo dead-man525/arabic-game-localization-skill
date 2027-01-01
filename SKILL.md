@@ -1,6 +1,6 @@
 ---
 name: game-arabic-localization
-description: General skill for localizing ANY game's text into Arabic — UI, dialogue, books, item/place/title names. Use for: extracting game strings, building a binding glossary, batch-approving proper-noun decisions (transliterations never proceed silently), translating with context, protecting placeholders/tags, unifying terms across thousands of entries, running automated QA, handling RTL/gender/plurals, and packaging a testable build. NOT specific to any single game.
+description: General skill for localizing ANY game's text into Arabic — UI, dialogue, books, item/place/title names. Use for: extracting game strings, building a binding glossary, batch-approving proper-noun decisions (transliterations never proceed silently), translating with context, protecting placeholders/tags, unifying terms across thousands of entries, running automated QA, handling RTL/gender/plurals, and packaging a testable build. NOT specific to any single game. Arabic triggers (use when the user asks in Arabic): تعريب الألعاب، تعريب لعبة، ترجمة نصوص لعبة إلى العربية، مسرد مصطلحات، حماية الوسوم، فحص جودة التعريب، تعريب Skyrim والمودات، أسماء الأماكن والمناصب.
 ---
 
 # Game Text Localization into Arabic — GENERAL SKILL
