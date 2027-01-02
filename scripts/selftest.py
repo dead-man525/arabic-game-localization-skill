@@ -272,6 +272,22 @@ def main():
     check("F-08 Western digits never demands digit-separators",
           ok and "digit-separators" not in proc.stdout)
 
+    # ---------- round-4: AR/EN checklist parity (automated for the drift rule) ----------
+    def count_items(path):
+        p = pathlib.Path(path)
+        if not p.exists():
+            return None, None
+        text = p.read_text(encoding="utf-8")
+        return len([ln for ln in text.splitlines() if ln.strip().startswith("- [ ]")]), text
+
+    en_count, _ = count_items(HERE.parent / "references" / "qa-checklist.md")
+    ar_count, _ = count_items(HERE.parent / "references" / "qa-checklist.ar.md")
+    if en_count is None or ar_count is None:
+        check("AR/EN checklist parity — files found", False, "missing file")
+    else:
+        check("AR/EN checklist parity — item counts equal", en_count == ar_count,
+              "en=%d ar=%d" % (en_count, ar_count))
+
     failed = [r for r in results if not r[1]]
     print("\nselftest: %d/%d passed" % (len(results) - len(failed), len(results)))
     return 1 if failed else 0

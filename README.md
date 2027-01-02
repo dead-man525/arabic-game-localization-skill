@@ -1,6 +1,6 @@
 # Game Arabic Localization — مهارة عامة لتعريب نصوص الألعاب
 
-> **الإصدار 2.0.4** (2027-01-02) — سجل التغييرات: [`CHANGELOG.md`](CHANGELOG.md) · فهرس آلي للوكلاء: [`AI-INDEX.yaml`](AI-INDEX.yaml)
+> **الإصدار 2.0.5** (2027-01-02) — سجل التغييرات: [`CHANGELOG.md`](CHANGELOG.md) · فهرس آلي للوكلاء: [`AI-INDEX.yaml`](AI-INDEX.yaml)
 
 مهارة وكيل (Agent Skill) **عامة لأي لعبة** لتعريب نصوصها إلى العربية — واجهة، حوار،
 كتب، أسماء أماكن ومناصب وعناصر. تعلَّم **المبادئ وقواعد القرار** لا تفاصيل لعبة واحدة.
@@ -109,6 +109,15 @@ npx skills add dead-man525/arabic-game-localization-skill@game-arabic-localizati
 - أدلة صناعة التعريب: generalistprogrammer.com، observer.games، dev.to (klprism، gtelocalize)، gamedevblocks.com، etranslationservices.com
 - وثائق Godot الرسمية: internationalizing_games
 - خبرة مشروع تعريب كامل (92,724 مدخلًا) + دروس 10 مشاريع تعريب مجتمعية
+
+## التحقق الفعلي — تقارير صاحب المشروع
+
+المهارة **طُبّقت فعليًا من قبل صاحب المهارة** على مشاريع تجريبية متعددة:
+
+- **Skyrim Legendary Edition** — محاولة تطبيق أولى للمهارة — نتائج ممتازة، لا شيء خطير (owner-reported)
+- **Resident Evil 4 Classic** — استخدام تجريبي لاحق — لا نتائج غير مطمئنة (owner-reported)
+
+هذا هو **إعلان من صاحب المشروع فقط** (owner-reported) — لا نقاشًا موثَّق متدرج؛ لا تُعامِل هذه الشهادة كاعتماد نهائي.
 
 ## إخلاء مسؤولية
 

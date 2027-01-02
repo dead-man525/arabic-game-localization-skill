@@ -5,8 +5,13 @@
 
 skill:
   name: game-arabic-localization
-  version: 2.0.4
+  version: 2.0.5
   updated: 2027-01-02
+  tested_by_owner:
+    note: "owner-reported; not a formal in-game verification record"
+    games:
+      - "Skyrim Legendary Edition — initial localization attempt via the skill; excellent / nothing serious (owner-reported)"
+      - "Resident Evil 4 Classic — used for trial; nothing serious (owner-reported)"
   repo: dead-man525/arabic-game-localization-skill
   license: MIT
   scope: "TEXT localization to Arabic only — RTL layout mirroring is OUT of scope (flag to user)"
@@ -52,11 +57,11 @@ exit_code_contract:
   tokenize: {0: "ok", 2: "usage error (incl. pre-marked ⟦⟧ input)", 3: "verification failure (token dropped/duplicated)"}
   glossary_validate: {0: "no errors (warnings possible)", 1: "errors found", 2: "usage error"}
 
-workflow_gates:            # non-negotiable stops (details in SKILL.md §2)
-  gate_1: "phase_1_5_engine_readiness — pseudo-Arabic in-game BEFORE any translation work"
-  gate_2: "phase_8_5_dry_run — 50-100 entries signed off: REQUIRED on first project and after major changes"
-  qa_gate: "phase_7 — qa_check.py exit code 0 before EVERY build"
-  approval_gate: "§1.4 — ONE approval table; no term locks without approval; rejections logged WITH reasons"
+workflow_gates:            # pointers only — details are in SKILL.md; this file never re-states the rules
+  gate_1: "phase_1_5_engine_readiness (SKILL.md §2) — see there"
+  gate_2: "phase_8_5_dry_run (SKILL.md §2) — see there"
+  qa_gate: "phase_7 (SKILL.md §2) — never passed manually; exit code 0 or STOP"
+  approval_gate: "§1.4 (SKILL.md §1.4) — see there"
 
 audit_history:             # 4 audit rounds; every fix = one commit named with its ID
   round_0:
@@ -97,7 +102,8 @@ audit_history:             # 4 audit rounds; every fix = one commit named with i
 
 validation_status:
   date: 2027-01-02
-  selftest: "30/30 passed"
-  byte_audit: "17 files clean: no BOM/CRLF/tabs/trailing-whitespace/hidden-or-bidi-override control chars"
-  cross_references: "all referenced paths exist; every phase_* mention resolves; ar/en checklist parity 49==49"
+  selftest: "31/31 passed (incl. AR/EN checklist parity — new in 2.0.5)"
+  byte_audit: "19 files clean: no BOM/CRLF/tabs/trailing-whitespace/hidden-or-bidi-override control chars"
+  cross_references: "all referenced paths exist; every phase_* mention resolves; ar/en checklist parity 49==49 (now machine-checked in selftest)"
+  real_game_record: "owner-reported: Skyrim LE + Resident Evil 4 Classic — excellent / nothing serious (see skill.tested_by_owner)"
   remote_sync: "origin/main == local main (pushed with per-fix commits)"

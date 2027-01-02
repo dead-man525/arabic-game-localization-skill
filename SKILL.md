@@ -214,6 +214,9 @@ phase_7_automated_qa:   # run before EVERY build
     to the build; every ERROR must be fixed before proceeding.
   - Do NOT re-list the checks here — that reference is their SINGLE source of truth.
   - Do NOT pass a build with any unchecked item or any non-zero check.
+  - NEVER pass the gate by hand: if the scripts cannot run (no Python, broken tool), STOP and
+    escalate to the user — the gate is not an honor-system checkbox. Manual inspection of the
+    checklist is how things pass believing they passed.
 
 phase_8_human_lqa:
   - Sample >=10% reviewed IN GAME, not in a spreadsheet — STRATIFIED by risk, not uniformly random:
@@ -364,8 +367,10 @@ do not keep a second inline copy (two copies drift).
 - Run references/qa-checklist.md IN FULL (automated + human + delivery sections) before every
   build. It is the SINGLE source of truth for the checklist — this section deliberately does
   NOT re-list it: a duplicated checklist drifts. The automated checks are enforced by executing
-  scripts/qa_check.py (exit code must be 0). The hard invariants those checks enforce
-  (archive-before-build, SHA recorded, no silent upload, no untested claims) are NEVER waived.
+  scripts/qa_check.py (exit code must be 0) and scripts/glossary_validate.py on the glossary. The hard
+  invariants those checks enforce (archive-before-build, SHA recorded, no silent upload, no untested
+  claims) are NEVER waived — and the automated gate is NEVER passed manually. If the scripts cannot
+  run, stop and escalate to the user; never substitute inspection for execution.
 ```
 
 ---
